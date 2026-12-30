@@ -11,7 +11,7 @@ Written without a Unity license: the rules are tested and the scripts compile ag
    - `UNITY_LICENSE`: what you copied
    - `UNITY_EMAIL` and `UNITY_PASSWORD`: your Unity account
 
-From then on, the **Unity** workflow builds the Windows and browser versions. Start it by hand once on the Actions page.
+From then on, the **Unity** workflow builds the Windows and browser versions. For the first time, open its latest run on the Actions page and choose **Re-run all jobs**.
 
 ## Run and measure
 
