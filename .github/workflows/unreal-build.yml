@@ -34,13 +34,14 @@ jobs:
           echo "TOOK $((SECONDS - start)) s"; grep -E "[Ee]rror:|Warning:|BUILD SUCCESSFUL|BUILD FAILED|AutomationTool exiting" /tmp/build.log | sort | uniq -c | sort -rn | head -50; tail -15 /tmp/build.log
           find /tmp/out -maxdepth 4 | head -40; du -sh /tmp/out; df -h / $HOME/unreal
       - run: |
-          sudo apt-get update -qq; sudo apt-get install -y -qq xvfb openbox xdotool imagemagick mesa-vulkan-drivers libvulkan1 >/dev/null 2>&1
+          sudo apt-get update -qq; sudo apt-get install -y -qq xvfb openbox xdotool imagemagick mesa-vulkan-drivers libvulkan1 vulkan-tools >/dev/null 2>&1
           mkdir -p /tmp/shots; export DISPLAY=:9 ARENA_OUTPUT=/tmp/bench SDL_AUDIODRIVER=dummy; mkdir -p $ARENA_OUTPUT
           Xvfb :9 -screen 0 1600x900x24 & sleep 2; openbox & sleep 1
           game=$(find /tmp/out -name "GameEngineArena*" -path "*Binaries/Linux/*" -type f -perm -u+x | head -1); echo "GAME $game"; sudo chmod -R a+rwX /tmp/out
           args="GameEngineArena -AllowCPUDevices -nosound -unattended -stdout -FullStdOutLogOutput"
           shot() { import -window root /tmp/shots/$1.png; }
           "$game" $args > /tmp/game.log 2>&1 & sleep 75; shot menu
+          set +e; if ! pgrep -f Binaries/Linux/GameEngineArena >/dev/null; then echo "CRASHED"; grep -vE "LogConfig|LogStreaming|LogPluginManager: Mounting" /tmp/game.log | tail -90; vulkaninfo --summary 2>&1 | tail -20; exit 1; fi
           eval $(xdotool search --name "GameEngineArena|Tic Tac Toe|Game Engine" getwindowgeometry --shell | head -5); echo "WINDOW $X $Y $WIDTH $HEIGHT"
           click() { xdotool mousemove $((X+$1)) $((Y+$2)); sleep 1; xdotool mousedown 1; sleep .4; xdotool mouseup 1; sleep 2.5; }
           click 640 288; for c in "464 172" "640 172" "640 348" "816 172" "816 524"; do click $c; done; sleep 2; shot win
