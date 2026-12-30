@@ -1,0 +1,24 @@
+name: Try GameMaker
+on:
+  push:
+    branches: [gamemaker]
+permissions:
+  contents: write
+jobs:
+  try:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i -g @gamemaker/gm-cli@2.4.1
+      - run: |
+          mkdir -p /c/t && cd /c/t
+          gm-cli init --no-interactive -n arena -t "Blank" --no-ai --actions --toolchain GMS2@2026.0.0.23 2>&1 | tail -30 || true
+          find . -type f | grep -v "\.png$" | head -60
+          cd arena && gm-cli resourcetool --help; gm-cli resourcetool eval --help; gm-cli resourcetool script --help
+          for t in windows operagx html5; do echo "== $t"; time gm-cli package --target $t --toolchain GMS2@2026.0.0.23 -o /c/t/$t.zip arena.yyp 2>&1 | tail -25; ls -la /c/t; done || true
+      - if: always()
+        run: |
+          cd /c/t/arena && rm -rf .git && git init -q && git checkout -q -b try-gm && git add -A && git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm blank
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" try-gm
