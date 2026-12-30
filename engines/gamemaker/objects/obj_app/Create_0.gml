@@ -28,6 +28,7 @@ fit_view = function() {
 	view_hport[0] = window_height;
 	camera_set_view_size(view_camera[0], global.view_width, global.view_height);
 	camera_set_view_pos(view_camera[0], global.view_left, global.view_top);
+	look_make_fonts(_scale);
 	surface_resize(application_surface, window_width, window_height);
 };
 

@@ -10,12 +10,7 @@ function read_json(_name) {
 
 function look_load() {
 	global.look = read_json("theme.json");
-	// One large size per weight. As distance fields they stay sharp when drawn smaller.
-	#macro FONT_POINTS 36
-	global.font_medium = font_add("Rubik-Medium.ttf", FONT_POINTS, false, false, 32, 127);
-	global.font_bold = font_add("Rubik-Bold.ttf", FONT_POINTS, false, false, 32, 127);
-	font_enable_sdf(global.font_medium, true);
-	font_enable_sdf(global.font_bold, true);
+	global.fonts = {};
 
 	var _slice = sprite_nineslice_create();
 	_slice.enabled = true;
@@ -37,14 +32,29 @@ function draw_box(_x, _y, _width, _height, _color) {
 	draw_sprite_stretched_ext(spr_box, 0, _x, _y, _width, _height, look_color(_color), 1);
 }
 
-/// Text around its middle. The size is in pixels, like in theme.json.
-function draw_label(_x, _y, _text, _size, _color = "text", _font = global.font_medium) {
-	var _scale = _size / (FONT_POINTS * 96 / 72);
-	draw_set_font(_font);
+/// Makes the fonts again for the size at which they are shown, so that text stays sharp.
+/// @param {Real} _scale Screen pixels per pixel of the look
+function look_make_fonts(_scale) {
+	static _made_for = 0;
+	if (_scale == _made_for) return;
+	_made_for = _scale;
+	global.text_scale = 1 / _scale;
+	struct_foreach(global.look.text, function(_name, _pixels) {
+		if (struct_exists(global.fonts, _name)) font_delete(global.fonts[$ _name]);
+		var _file = (_name == "title") ? "Rubik-Bold.ttf" : "Rubik-Medium.ttf";
+		// GameMaker counts font sizes in points.
+		global.fonts[$ _name] = font_add(_file, _pixels / global.text_scale * 72 / 96, false, false, 32, 127);
+	});
+}
+
+/// Text around its middle, in one of the sizes of theme.json.
+/// @param {String} _size title, status, button or small
+function draw_label(_x, _y, _text, _size, _color = "text") {
+	draw_set_font(global.fonts[$ _size]);
 	draw_set_halign(fa_center);
 	draw_set_valign(fa_middle);
-	draw_text_transformed_color(_x, _y, _text, _scale, _scale, 0,
-		look_color(_color), look_color(_color), look_color(_color), look_color(_color), 1);
+	draw_set_color(look_color(_color));
+	draw_text_transformed(_x, _y, _text, global.text_scale, global.text_scale, 0);
 }
 
 function add_button(_x, _y, _width, _height, _label, _action) {

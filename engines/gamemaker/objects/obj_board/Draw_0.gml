@@ -1,4 +1,4 @@
-draw_label(360, 47, game.status(), global.look.text.status);
+draw_label(360, 47, game.status(), "status");
 
 for (var i = 0; i < 9; i++) {
 	var _hovered = mouse_is_in(cell_x(i), cell_y(i), layout.cell, layout.cell);
