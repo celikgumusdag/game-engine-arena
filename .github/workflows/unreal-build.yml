@@ -20,7 +20,7 @@ jobs:
           OWNER: ${{ github.repository_owner }}
           VERSION: "5.9"
       - run: |
-          free -g; swapon --show; which podman
+          free -m; swapon --show; which podman
           sudo ls $HOME/unreal/home/ue4/UnrealEngine/Engine/Binaries
           sudo du -xh --max-depth=3 $HOME/unreal/home/ue4/UnrealEngine/Engine 2>/dev/null | sort -rh | head -40
       - run: |
@@ -29,5 +29,27 @@ jobs:
           sudo podman run --rm --network host --user ue4 -e HOME=/home/ue4 -v "$GITHUB_WORKSPACE/engines/unreal:/project" -v /tmp/out:/out --workdir /home/ue4/UnrealEngine --rootfs "$HOME/unreal" "$@"
           S
           mkdir -p /tmp/out; chmod 777 /tmp/out
-          bash /tmp/ue.sh Engine/Build/BatchFiles/Linux/Build.sh GameEngineArena Linux Development -Project=/project/GameEngineArena.uproject -NoHotReload 2>&1 | tee /tmp/build.log | tail -5
-          grep -E "error|Error|warning" /tmp/build.log | sort -u | head -80; tail -40 /tmp/build.log
+          start=$SECONDS
+          bash /tmp/ue.sh Engine/Build/BatchFiles/RunUAT.sh BuildCookRun -project=/project/GameEngineArena.uproject -platform=Linux -clientconfig=Development -build -cook -stage -pak -package -archive -archivedirectory=/out -noP4 -utf8output -nodebuginfo > /tmp/build.log 2>&1 || echo "PACKAGE FAILED"
+          echo "TOOK $((SECONDS - start)) s"; grep -E "[Ee]rror:|Warning:|BUILD SUCCESSFUL|BUILD FAILED|AutomationTool exiting" /tmp/build.log | sort | uniq -c | sort -rn | head -50; tail -15 /tmp/build.log
+          find /tmp/out -maxdepth 4 | head -40; du -sh /tmp/out; df -h / $HOME/unreal
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq xvfb openbox xdotool imagemagick mesa-vulkan-drivers libvulkan1 >/dev/null 2>&1
+          mkdir -p /tmp/shots; export DISPLAY=:9 ARENA_OUTPUT=/tmp/bench SDL_AUDIODRIVER=dummy; mkdir -p $ARENA_OUTPUT
+          Xvfb :9 -screen 0 1600x900x24 & sleep 2; openbox & sleep 1
+          game=$(find /tmp/out -name "GameEngineArena*" -path "*Binaries/Linux/*" -type f -perm -u+x | head -1); echo "GAME $game"; sudo chmod -R a+rwX /tmp/out
+          args="GameEngineArena -AllowCPUDevices -nosound -unattended -stdout -FullStdOutLogOutput"
+          shot() { import -window root /tmp/shots/$1.png; }
+          "$game" $args > /tmp/game.log 2>&1 & sleep 75; shot menu
+          eval $(xdotool search --name "GameEngineArena|Tic Tac Toe|Game Engine" getwindowgeometry --shell | head -5); echo "WINDOW $X $Y $WIDTH $HEIGHT"
+          click() { xdotool mousemove $((X+$1)) $((Y+$2)); sleep 1; xdotool mousedown 1; sleep .4; xdotool mouseup 1; sleep 2.5; }
+          click 640 288; for c in "464 172" "640 172" "640 348" "816 172" "816 524"; do click $c; done; sleep 2; shot win
+          click 774 664; xdotool key 1; sleep 3; shot again; xdotool key Escape; sleep 2; click 640 472; click 464 172; sleep 3; shot hard
+          xdotool key Escape; sleep 2; click 640 594; sleep 6; shot stress; pkill -f Binaries/Linux/GameEngineArena; sleep 3
+          grep -E "Error|Fatal|LogVulkanRHI: .*(Device|GPU)|Selected|Assert|LogPak|Rubik|theme" /tmp/game.log | head -40; tail -15 /tmp/game.log
+          ARENA_MODE=ready timeout 90 "$game" $args >/dev/null 2>&1; ARENA_MODE=stress timeout 200 "$game" $args >/tmp/stress.log 2>&1
+          for f in $ARENA_OUTPUT/*; do echo "OUT $f $(cat $f)"; done
+      - if: always()
+        run: |
+          mkdir -p /tmp/shots && cd /tmp/shots && git init -q && git checkout -q -b try-shots && git add -A && git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -q --allow-empty -m shots
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" try-shots
