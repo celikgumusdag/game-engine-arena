@@ -2,7 +2,7 @@ name: Unreal build
 on:
   push:
     branches: [unreal]
-    paths: [.github/workflows/unreal-build.yml, engines/unreal/**]
+    paths: [.github/workflows/unreal-build.yml, engines/unreal/**, .github/actions/unreal/**]
 permissions:
   contents: write
 concurrency:
