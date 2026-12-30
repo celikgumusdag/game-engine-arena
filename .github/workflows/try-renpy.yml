@@ -18,7 +18,7 @@ jobs:
           mkdir -p /tmp/out /tmp/shots; export ARENA_OUTPUT=/tmp/out DISPLAY=:9 SDL_AUDIODRIVER=dummy RENPY_LESS_UPDATES=0
           Xvfb :9 -screen 0 1600x900x24 & sleep 2; openbox & sleep 1
           (timeout 70 "$RENPY" engines/renpy &) ; sleep 18
-          shot() { import -window root /tmp/shots/$1.png; }; sleep 0; eval $(xdotool getwindowgeometry --shell $(xdotool search --name 'Tic Tac Toe' | tail -1)); echo "window $X $Y $WIDTH $HEIGHT"
+          shot() { import -window root /tmp/shots/$1.png; }; sleep 0; X=160; Y=91
           click() { xdotool mousemove $((X+$1)) $((Y+$2)); sleep .3; xdotool click 1; sleep 1; }
           shot menu; click 640 288; click 464 172; click 640 172; click 640 348; click 816 172; click 816 524; shot win
           click 774 664; xdotool key 1; sleep 2; shot again; xdotool key Escape; sleep 1; click 640 472; click 464 172; sleep 1; shot hard
@@ -30,6 +30,11 @@ jobs:
         run: |
           mkdir -p build/renpy; "$RENPY" "$HOME/renpy/launcher" distribute "$PWD/engines/renpy" --package win --format directory --destination "$PWD/build/renpy/windows"; find build/renpy/windows -maxdepth 3 | head -30
           "$RENPY" "$HOME/renpy/launcher" web_build "$PWD/engines/renpy" --destination "$PWD/build/renpy/web"; ls -la build/renpy/web; du -sh build/renpy/*
+      - if: always()
+        run: |
+          mkdir -p /tmp/w && cd /tmp/w && npm init -y >/dev/null && npm i --no-audit --no-fund playwright-core >/dev/null
+          (cd "$GITHUB_WORKSPACE/build/renpy/web" && python3 -m http.server 8123 >/dev/null 2>&1 &)
+          cp "$GITHUB_WORKSPACE/.github/play.mjs" . && node play.mjs
       - if: always()
         run: |
           cd /tmp/shots && git init -q && git checkout -q -b try-shots && git add . && git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm shots
