@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       - uses: ./.github/actions/godot
         with:
           templates: true
@@ -44,6 +44,14 @@ jobs:
           "$RENPY" "$launcher" web_build "$PWD/engines/renpy" --destination "$PWD/build/renpy/web"
           test -s build/renpy/windows/game-engine-arena-renpy-win/game-engine-arena-renpy.exe
           test -s build/renpy/web/renpy.wasm
+      # Only the browser version. A Windows package needs a GameMaker account.
+      - name: GameMaker
+        working-directory: engines/gamemaker
+        run: |
+          mkdir -p ../../build/gamemaker/web
+          npx --yes @gamemaker/gm-cli@2.4.1 package --target operagx -o "$RUNNER_TEMP/gamemaker.zip" game-engine-arena.yyp
+          unzip -q "$RUNNER_TEMP/gamemaker.zip" -d ../../build/gamemaker/web
+          test -s ../../build/gamemaker/web/runner.wasm
       - run: node scripts/build-site.mjs
       - uses: actions/upload-artifact@v4
         with:

@@ -14,10 +14,10 @@ Display order follows share of games released on Steam in 2024 (Video Game Insig
 
 | Rank | Engine | Language | Share | Build order |
 |---|---|---|---|---|
-| 1 | Unity | C# | 51% | 3 |
+| 1 | Unity | C# | 51% | 4 |
 | 2 | Unreal Engine 5 | C++ | 28% | 5 |
 | 3 | Godot 4 | GDScript | 5% | 1 |
-| 4 | GameMaker | GML | 4% | 4 |
+| 4 | GameMaker | GML | 4% | 3 |
 | 5 | Ren'Py | Python | 2% | 2 |
 
 Build order goes from the least setup to the most.
@@ -114,15 +114,15 @@ docs/          this design
 | Godot | GitHub Actions | Nothing |
 | Ren'Py | GitHub Actions | Nothing |
 | Unity | GitHub Actions | Unity license as a repository secret |
-| GameMaker | Owner's PC | Open and build in GameMaker |
+| GameMaker | GitHub Actions, except the Windows package | GameMaker account for the Windows package |
 | Unreal | Owner's PC | Install Unreal, build, report errors |
 
 ## 10. Phases
 
 1. `shared/`, Godot version, measurement script, site with one row.
 2. Ren'Py version.
-3. Unity version. **First public comparison: three engines.**
-4. GameMaker version.
+3. GameMaker version. **First public comparison: three engines.**
+4. Unity version.
 5. Unreal version.
 
 Each phase ends with a working, published state. An engine that is not finished shows as "Coming soon".

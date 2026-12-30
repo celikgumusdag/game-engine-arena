@@ -17,3 +17,5 @@ engines/renpy/log.txt
 engines/renpy/errors.txt
 engines/renpy/traceback.txt
 engines/renpy/lint.txt
+.gmcache/
+engines/gamemaker/datafiles_*/

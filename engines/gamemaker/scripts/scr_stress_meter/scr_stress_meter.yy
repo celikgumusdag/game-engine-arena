@@ -1,0 +1,13 @@
+{
+  "$GMScript":"",
+  "%Name":"scr_stress_meter",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_stress_meter",
+  "parent":{
+    "name":"Logic",
+    "path":"folders/Logic.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

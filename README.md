@@ -22,18 +22,18 @@
   <a href="https://www.renpy.org"><img src="docs/badges/renpy.svg" alt="Ren'Py version"></a>
 </p>
 
-> **Status:** the Godot and Ren'Py versions are playable, nothing is measured yet. Unity is next. See the [roadmap](#roadmap).
+> **Status:** the Godot, GameMaker and Ren'Py versions are playable, nothing is measured yet. Unity is next. See the [roadmap](#roadmap).
 
 ## Screenshots
 
-The same game in Godot and in Ren'Py.
+The same game in three engines, and the stress test.
 
 <p align="center">
   <img src="docs/screenshots/game.jpg" alt="Godot: X wins with a diagonal line" width="400">
   <img src="docs/screenshots/renpy.jpg" alt="Ren'Py: the same game with the same look" width="400">
 </p>
 <p align="center">
-  <img src="docs/screenshots/menu.jpg" alt="Menu with Two players, Easy, Hard and Stress test" width="400">
+  <img src="docs/screenshots/gamemaker.jpg" alt="GameMaker: the same game with the same look" width="400">
   <img src="docs/screenshots/stress.jpg" alt="Many moving X and O marks in the stress test" width="400">
 </p>
 
@@ -135,8 +135,8 @@ The engines that need the least setup come first. Each step ends with something 
 | **0.1** | Design, engine choice and plan | Done |
 | **0.2** | Shared rules and images, **Godot** version, stress test, measuring script | Done |
 | **0.3** | **Ren'Py** version | Done |
-| **0.4** | **Unity** version and the first comparison, with three engines | Next |
-| **0.5** | **GameMaker** version | Planned |
+| **0.4** | **GameMaker** version | Done |
+| **0.5** | **Unity** version | Next |
 | **0.6** | **Unreal Engine** version | Planned |
 | **1.0** | All five engines measured on the same PC | Planned |
 
@@ -181,6 +181,16 @@ Put Godot 4.8 on your PATH as `godot`, or open `engines/godot` in the editor.
 | `renpy engines/renpy lint` | Checks the scripts |
 | `python3 -m unittest discover engines/renpy/tests` | Runs the tests, without Ren'Py |
 
+### GameMaker
+
+Open `engines/gamemaker/game-engine-arena.yyp` in GameMaker, or use its command line in `engines/gamemaker` after `npm install --global @gamemaker/gm-cli`.
+
+| Command | What it does |
+| :--- | :--- |
+| `gm-cli run --target windows` | Starts the game |
+| `gm-cli run --target windows --config Test` | Runs the tests and prints the result |
+| `gm-cli package --target operagx -o web.zip` | Makes the browser version |
+
 ### Measuring
 
 On a Windows PC, with nothing else running:
@@ -190,7 +200,9 @@ On a Windows PC, with nothing else running:
 .\bench\measure.ps1 renpy -Command C:\renpy\renpy.exe
 ```
 
-It builds the game, measures it and writes one file in `results/`, which the comparison page shows.
+GameMaker needs `gm-cli login` first, because Windows packages need an account.
+
+The script builds the game, measures it and writes one file in `results/`, which the comparison page shows.
 
 ## Architecture
 
@@ -229,8 +241,8 @@ engines.json   # The engines and their versions
 engines/
 ├── godot/     # logic/ has the rules, scenes/ shows them
 ├── renpy/     # game/logic/ has the rules, game/screens.rpy shows them
-├── unity/     # 0.4
-├── gamemaker/ # 0.5
+├── gamemaker/ # scripts/ has the rules, objects/ show them
+├── unity/     # 0.5
 └── unreal/    # 0.6
 ```
 

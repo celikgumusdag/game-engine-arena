@@ -28,5 +28,21 @@
       "skip": ["tests"],
       "comment": "#"
     }
+  },
+  "gamemaker": {
+    "shared": "engines/gamemaker/datafiles",
+    "command": "gm-cli.cmd",
+    "clean": ["engines/gamemaker/.gmcache/build-gms2-windows-VM", "build/gamemaker/windows"],
+    "create": "build/gamemaker/windows",
+    "build": ["package", "--target", "windows", "-o", "{root}/build/gamemaker/windows.zip", "{root}/engines/gamemaker/game-engine-arena.yyp"],
+    "archive": "build/gamemaker/windows.zip",
+    "output": "build/gamemaker/windows",
+    "program": "game-engine-arena-gamemaker.exe",
+    "source": {
+      "folder": "engines/gamemaker",
+      "extensions": [".gml"],
+      "skip": ["scr_tests", ".gmcache"],
+      "comment": "//"
+    }
   }
 }

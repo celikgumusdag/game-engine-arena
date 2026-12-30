@@ -42,3 +42,20 @@ jobs:
       - uses: ./.github/actions/renpy
       - run: |
           "$RENPY" engines/renpy lint --error-code
+
+  gamemaker:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run the tests inside the game
+        working-directory: engines/gamemaker
+        run: |
+          npx --yes @gamemaker/gm-cli@2.4.1 run --target windows --config Test game-engine-arena.yyp > "$RUNNER_TEMP/tests.log" 2>&1 || true
+          grep "TEST" "$RUNNER_TEMP/tests.log" || tail -30 "$RUNNER_TEMP/tests.log"
+          grep --quiet "TESTS .* checks, 0 failed" "$RUNNER_TEMP/tests.log"

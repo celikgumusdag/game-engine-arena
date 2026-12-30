@@ -1,0 +1,13 @@
+{
+  "$GMScript":"",
+  "%Name":"scr_match",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_match",
+  "parent":{
+    "name":"Logic",
+    "path":"folders/Logic.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

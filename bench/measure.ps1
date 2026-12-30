@@ -51,6 +51,7 @@ $build = Start-Process $Command -ArgumentList $arguments -NoNewWindow -PassThru
 $null = $build.Handle
 $build.WaitForExit()
 $buildSeconds = $clock.Elapsed.TotalSeconds
+if ($config.archive -and $build.ExitCode -eq 0) { Expand-Archive $config.archive $config.output -Force }
 $program = Join-Path (Resolve-Path $config.output) $config.program
 if ($build.ExitCode -ne 0 -or -not (Test-Path $program)) { throw "The build failed with code $($build.ExitCode)." }
 
