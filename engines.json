@@ -1,0 +1,7 @@
+[
+  { "id": "unity", "name": "Unity", "version": "6.7 LTS", "language": "C#", "color": "#222c37" },
+  { "id": "unreal", "name": "Unreal Engine", "version": "5.9", "language": "C++", "color": "#0e1128" },
+  { "id": "godot", "name": "Godot", "version": "4.8", "language": "GDScript", "color": "#478cbf" },
+  { "id": "gamemaker", "name": "GameMaker", "version": "2026.0 LTS", "language": "GML", "color": "#039e5c" },
+  { "id": "renpy", "name": "Ren'Py", "version": "8.6.2", "language": "Python", "color": "#c25151" }
+]
