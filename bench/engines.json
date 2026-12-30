@@ -17,7 +17,7 @@
     "shared": "engines/renpy/game/shared",
     "command": "renpy",
     "clean": ["build/renpy/windows"],
-    "build": ["launcher", "distribute", "engines/renpy", "--package", "win", "--format", "directory", "--destination", "build/renpy/windows"],
+    "build": ["{home}/launcher", "distribute", "{root}/engines/renpy", "--package", "win", "--format", "directory", "--destination", "{root}/build/renpy/windows"],
     "output": "build/renpy/windows",
     "program": "game-engine-arena-renpy.exe",
     "source": {

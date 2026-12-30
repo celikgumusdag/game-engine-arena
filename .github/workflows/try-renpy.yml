@@ -25,11 +25,11 @@ jobs:
           sleep 8; cat /tmp/log1
           ARENA_MODE=ready timeout 15 "$RENPY" engines/renpy || true
           (sleep 14; shot stress) & time ARENA_MODE=stress timeout 200 "$RENPY" engines/renpy || true
-          head -c 600 /tmp/out/*.json; cat engines/renpy/traceback.txt engines/renpy/errors.txt 2>/dev/null; tail -30 engines/renpy/log.txt || true
+          head -c 600 /tmp/out/*.json || true; cat engines/renpy/traceback.txt engines/renpy/errors.txt 2>/dev/null; tail -30 engines/renpy/log.txt || true
       - if: always()
         run: |
-          mkdir -p build/renpy; "$RENPY" launcher distribute engines/renpy --package win --format directory --destination build/renpy/windows; find build/renpy/windows -maxdepth 3 | head -30
-          "$RENPY" launcher web_build engines/renpy --destination build/renpy/web; ls -la build/renpy/web; du -sh build/renpy/*
+          mkdir -p build/renpy; "$RENPY" "$HOME/renpy/launcher" distribute "$PWD/engines/renpy" --package win --format directory --destination "$PWD/build/renpy/windows"; find build/renpy/windows -maxdepth 3 | head -30
+          "$RENPY" "$HOME/renpy/launcher" web_build "$PWD/engines/renpy" --destination "$PWD/build/renpy/web"; ls -la build/renpy/web; du -sh build/renpy/*
       - if: always()
         run: |
           cd /tmp/shots && git init -q && git checkout -q -b try-shots && git add . && git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm shots

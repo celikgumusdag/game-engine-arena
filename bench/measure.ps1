@@ -44,7 +44,9 @@ Write-Host "Building $Engine..."
 foreach ($path in $config.clean) { if (Test-Path $path) { Remove-Item $path -Recurse -Force } }
 New-Item -ItemType Directory -Force $config.output, $Results | Out-Null
 $clock = [System.Diagnostics.Stopwatch]::StartNew()
-$build = Start-Process $Command -ArgumentList $config.build -NoNewWindow -PassThru
+$folder = Split-Path (Get-Command $Command).Source
+$arguments = $config.build -replace '\{home\}', $folder -replace '\{root\}', (Get-Location).Path | ForEach-Object { "`"$_`"" }
+$build = Start-Process $Command -ArgumentList $arguments -NoNewWindow -PassThru
 # Reading the handle once keeps the exit code available.
 $null = $build.Handle
 $build.WaitForExit()

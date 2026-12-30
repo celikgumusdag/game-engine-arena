@@ -1,25 +1,25 @@
 # What is on screen. Colors, sizes and times come from shared/theme.json.
 
 init -5 python:
-    BLOCK = theme["block"]
-    CELL = theme["board"]["cell"]
-    PITCH = CELL + theme["board"]["gap"]
-    MARK = theme["board"]["mark"]
+    BLOCK = look["block"]
+    CELL = look["board"]["cell"]
+    PITCH = CELL + look["board"]["gap"]
+    MARK = look["board"]["mark"]
     MARKS = {X: "shared/x.png", O: "shared/o.png"}
 
     def seconds(name):
-        return theme["time"][name] / 1000.0
+        return look["time"][name] / 1000.0
 
-    def box(color, radius=theme["board"]["radius"]):
-        tinted = Transform("shared/box.png", matrixcolor=TintMatrix(theme["colors"][color]))
+    def box(color, radius=look["board"]["radius"]):
+        tinted = Transform("shared/box.png", matrixcolor=TintMatrix(look["colors"][color]))
         return Frame(tinted, radius, radius)
 
     def cell_place(cell):
-        return (theme["board"]["x"] + cell % 3 * PITCH, theme["board"]["y"] + cell // 3 * PITCH)
+        return (look["board"]["x"] + cell % 3 * PITCH, look["board"]["y"] + cell // 3 * PITCH)
 
 style default:
     font "shared/Rubik-Medium.ttf"
-    color theme["colors"]["text"]
+    color look["colors"]["text"]
 
 # Everything sits in a square in the middle, which fits a wide window and an upright phone.
 style block_fixed:
@@ -33,8 +33,8 @@ style arena_button:
 
 style arena_button_text:
     align (0.5, 0.5)
-    size theme["text"]["button"]
-    color theme["colors"]["text"]
+    size look["text"]["button"]
+    color look["colors"]["text"]
 
 transform appear:
     anchor (0.5, 0.5) zoom 0.0
@@ -43,10 +43,10 @@ transform appear:
 screen choose():
     if arena_mode == "ready":
         timer 0.001 action Function(save_result, "ready")
-    add Solid(theme["colors"]["background"])
+    add Solid(look["colors"]["background"])
     fixed style "block_fixed":
-        text "Tic Tac Toe" font "shared/Rubik-Bold.ttf" size theme["text"]["title"] xalign 0.5 ypos 129 yanchor 0.5
-        text "Ren'Py [engine_version]" size theme["text"]["small"] color theme["colors"]["muted"] xalign 0.5 ypos 189 yanchor 0.5
+        text "Tic Tac Toe" font "shared/Rubik-Bold.ttf" size look["text"]["title"] xalign 0.5 ypos 129 yanchor 0.5
+        text "Ren'Py [engine_version]" size look["text"]["small"] color look["colors"]["muted"] xalign 0.5 ypos 189 yanchor 0.5
         for label, value, y in (("Two players", TWO_PLAYERS, 250), ("Easy", EASY, 342), ("Hard", HARD, 434), ("Stress test", "stress", 556)):
             textbutton label style_prefix "arena" action Return(value) xysize (360, 76) pos (180, y)
 
@@ -57,9 +57,9 @@ screen board(game):
     key "game_menu" action Return()
     for cell in range(9):
         key ("K_%d" % (cell + 1)) action Function(game.play, cell)
-    add Solid(theme["colors"]["background"])
+    add Solid(look["colors"]["background"])
     fixed style "block_fixed":
-        text game.status() size theme["text"]["status"] xalign 0.5 ypos 47 yanchor 0.5
+        text game.status() size look["text"]["status"] xalign 0.5 ypos 47 yanchor 0.5
         for cell in range(9):
             button:
                 pos cell_place(cell)
@@ -75,10 +75,10 @@ screen board(game):
         textbutton "Play again" style_prefix "arena" action Function(game.restart) xysize (252, 64) pos (368, 632)
 
 screen stress(benchmark):
-    default test = StressTest(theme["stress"], benchmark)
+    default test = StressTest(look["stress"], benchmark)
     if not benchmark:
         key "game_menu" action Return()
-    add Solid(theme["colors"]["background"])
+    add Solid(look["colors"]["background"])
     add test
     fixed style "block_fixed":
         textbutton "Menu" style_prefix "arena" action Return() xysize (252, 64) pos (234, 632)

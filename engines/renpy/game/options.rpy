@@ -21,9 +21,9 @@ init -30 python:
     import os
 
     with renpy.open_file("shared/theme.json", encoding="utf-8") as file:
-        theme = json.load(file)
+        look = json.load(file)
 
-    config.screen_width, config.screen_height = theme["window"]
+    config.screen_width, config.screen_height = look["window"]
     if renpy.emscripten:
         import emscripten
         # An upright phone gets an upright game.

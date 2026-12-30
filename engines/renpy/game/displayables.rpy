@@ -25,7 +25,7 @@ init -4 python:
             part = min((st - self.begin) / seconds("line"), 1.0)
             (x, y), (end_x, end_y) = (cell_place(self.game.line[i]) for i in (0, 2))
             length_x, length_y = (end_x - x) * part, (end_y - y) * part
-            thickness = theme["board"]["line"]
+            thickness = look["board"]["line"]
             length = int(math.hypot(length_x, length_y)) + thickness
             line = Transform(
                 box("line", thickness // 2),
@@ -109,7 +109,7 @@ init -4 python:
             label = "Score: %d" % self.meter.score if self.meter.done else "%d marks" % len(self.marks)
             panel = renpy.render(Transform(box("cell"), xysize=(400, 72)), width, height, st, at)
             result.blit(panel, ((width - 400) // 2, 16))
-            text = renpy.render(Text(label, size=theme["text"]["button"]), width, height, st, at)
+            text = renpy.render(Text(label, size=look["text"]["button"]), width, height, st, at)
             text_width, text_height = text.get_size()
             result.blit(text, (int(width - text_width) // 2, int(16 + (72 - text_height) / 2)))
 
