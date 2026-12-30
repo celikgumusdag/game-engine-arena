@@ -14,7 +14,7 @@ jobs:
       - run: npm i -g @gamemaker/gm-cli@2.4.1
       - run: |
           cd engines/gamemaker; mkdir -p /c/t/{test,web}
-          gm-cli package --target operagx --config Test -o 'C:\t\test.zip' game-engine-arena.yyp 2>&1 | tail -25
+          gm-cli package --target operagx --config Test -o 'C:\t\test.zip' game-engine-arena.yyp 2>&1 | grep -v Chunk | grep -i 'error\|warn\|gml\|created\|fail' | head -40
           gm-cli package --target operagx -o 'C:\t\web.zip' game-engine-arena.yyp 2>&1 | grep -v Chunk | tail -8
           (cd /c/t/test && 7z x ../test.zip >/dev/null); (cd /c/t/web && 7z x ../web.zip >/dev/null && find . -type f | xargs ls -la)
       - if: always()
