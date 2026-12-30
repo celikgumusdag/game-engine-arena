@@ -1,0 +1,36 @@
+name: Try Ren'Py
+on:
+  push:
+    branches: [renpy]
+permissions:
+  contents: write
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/renpy
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq xvfb xdotool imagemagick libgl1-mesa-dri >/dev/null
+          "$RENPY" engines/renpy lint || true
+          cat engines/renpy/errors.txt engines/renpy/traceback.txt 2>/dev/null || true
+      - run: |
+          mkdir -p /tmp/out /tmp/shots; export ARENA_OUTPUT=/tmp/out DISPLAY=:9 SDL_AUDIODRIVER=dummy RENPY_LESS_UPDATES=0
+          Xvfb :9 -screen 0 1280x720x24 & sleep 2
+          (timeout 40 "$RENPY" engines/renpy > /tmp/log1 2>&1 &) ; sleep 18
+          shot() { import -window root /tmp/shots/$1.png; }
+          click() { xdotool mousemove $1 $2; sleep .3; xdotool click 1; sleep 1; }
+          shot menu; click 640 288; click 464 172; click 640 172; click 640 348; click 816 172; click 816 524; shot win
+          click 774 664; xdotool key 1; sleep 2; shot again; xdotool key Escape; sleep 1; click 640 472; click 464 172; sleep 1; shot hard
+          sleep 8; cat /tmp/log1
+          ARENA_MODE=ready timeout 15 "$RENPY" engines/renpy || true
+          (sleep 14; shot stress) & time ARENA_MODE=stress timeout 200 "$RENPY" engines/renpy || true
+          head -c 600 /tmp/out/*.json; cat engines/renpy/traceback.txt engines/renpy/errors.txt 2>/dev/null; tail -30 engines/renpy/log.txt || true
+      - if: always()
+        run: |
+          mkdir -p build/renpy; "$RENPY" launcher distribute engines/renpy --package win --format directory --destination build/renpy/windows; find build/renpy/windows -maxdepth 3 | head -30
+          "$RENPY" launcher web_build engines/renpy --destination build/renpy/web; ls -la build/renpy/web; du -sh build/renpy/*
+      - if: always()
+        run: |
+          cd /tmp/shots && git init -q && git checkout -q -b try-shots && git add . && git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm shots
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" try-shots

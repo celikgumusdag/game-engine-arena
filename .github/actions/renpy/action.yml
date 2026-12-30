@@ -1,0 +1,26 @@
+name: Set up Ren'Py
+description: Installs the Ren'Py version from engines.json, with its web support. The SDK is in $RENPY.
+runs:
+  using: composite
+  steps:
+    - id: version
+      shell: bash
+      run: echo "version=$(jq -r '.[] | select(.id == "renpy").version' engines.json)" >> "$GITHUB_OUTPUT"
+    - id: cache
+      uses: actions/cache@v4
+      with:
+        path: ~/renpy
+        key: renpy-${{ steps.version.outputs.version }}
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        VERSION: ${{ steps.version.outputs.version }}
+      run: |
+        mkdir -p ~/renpy && cd "$RUNNER_TEMP"
+        for file in "renpy-$VERSION-sdk.tar.bz2" "renpy-$VERSION-web.zip"; do
+          curl --fail --silent --show-error --location --remote-name "https://www.renpy.org/dl/$VERSION/$file"
+        done
+        tar xjf "renpy-$VERSION-sdk.tar.bz2" --strip-components 1 -C ~/renpy
+        unzip -q "renpy-$VERSION-web.zip" -d ~/renpy
+    - shell: bash
+      run: echo "RENPY=$HOME/renpy/renpy.sh" >> "$GITHUB_ENV"

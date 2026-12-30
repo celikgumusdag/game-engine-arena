@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { hardMove, makeCases, outcome } from '../shared/rules.mjs';
@@ -41,9 +41,8 @@ test('the committed cases match the rules', () => {
 });
 
 test('every engine carries an exact copy of the shared files', () => {
-  for (const engine of readdirSync('engines')) {
-    const folder = join('engines', engine, 'shared');
-    for (const name of ['rules-cases.json', 'theme.json', 'x.png', 'o.png', 'Rubik-Medium.ttf', 'Rubik-Bold.ttf']) {
+  for (const [engine, { shared: folder }] of Object.entries(JSON.parse(readFileSync('bench/engines.json', 'utf8')))) {
+    for (const name of ['rules-cases.json', 'theme.json', 'x.png', 'o.png', 'box.png', 'Rubik-Medium.ttf', 'Rubik-Bold.ttf']) {
       assert.ok(readFileSync(join('shared', name)).equals(readFileSync(join(folder, name))), `${engine}: ${name}`);
     }
   }
