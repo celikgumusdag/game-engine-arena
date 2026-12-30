@@ -1,0 +1,19 @@
+name: Unreal
+
+# Tests only the rules. Unreal itself is too large for GitHub's own machines.
+on:
+  push:
+    branches: [main, unreal]
+    paths: [engines/unreal/**, shared/**, .github/workflows/unreal.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: g++ -std=c++20 -O2 -Wall -Wextra -Werror -o engines/unreal/Tests/run engines/unreal/Tests/run.cpp
+      - run: engines/unreal/Tests/run shared/rules-cases.json

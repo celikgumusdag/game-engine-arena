@@ -69,8 +69,8 @@ writeFileSync(
   `{\n  "outcomes": [\n${lines(outcomes)}\n  ],\n  "hard": [\n${lines(hard)}\n  ]\n}\n`,
 );
 
-for (const { shared: folder } of Object.values(JSON.parse(readFileSync('bench/engines.json', 'utf8')))) {
+for (const { shared: folder, without = [] } of Object.values(JSON.parse(readFileSync('bench/engines.json', 'utf8')))) {
   if (!existsSync(dirname(folder))) continue;
   mkdirSync(folder, { recursive: true });
-  for (const name of FILES) copyFileSync(join('shared', name), join(folder, name));
+  for (const name of FILES.filter((file) => !without.includes(file))) copyFileSync(join('shared', name), join(folder, name));
 }

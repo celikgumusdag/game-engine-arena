@@ -19,3 +19,10 @@ engines/renpy/traceback.txt
 engines/renpy/lint.txt
 .gmcache/
 engines/gamemaker/datafiles_*/
+engines/unreal/Binaries/
+engines/unreal/Intermediate/
+engines/unreal/Saved/
+engines/unreal/DerivedDataCache/
+engines/unreal/.vs/
+engines/unreal/*.sln
+engines/unreal/Tests/run
