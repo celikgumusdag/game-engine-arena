@@ -11,18 +11,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/renpy
       - run: |
-          sudo apt-get update -qq; sudo apt-get install -y -qq xvfb xdotool imagemagick libgl1-mesa-dri >/dev/null
+          sudo apt-get update -qq; sudo apt-get install -y -qq xvfb openbox xdotool imagemagick libgl1-mesa-dri >/dev/null
           "$RENPY" engines/renpy lint || true
           cat engines/renpy/errors.txt engines/renpy/traceback.txt 2>/dev/null || true
       - run: |
           mkdir -p /tmp/out /tmp/shots; export ARENA_OUTPUT=/tmp/out DISPLAY=:9 SDL_AUDIODRIVER=dummy RENPY_LESS_UPDATES=0
-          Xvfb :9 -screen 0 1280x720x24 & sleep 2
-          (timeout 40 "$RENPY" engines/renpy > /tmp/log1 2>&1 &) ; sleep 18
-          shot() { import -window root /tmp/shots/$1.png; }
-          click() { xdotool mousemove $1 $2; sleep .3; xdotool click 1; sleep 1; }
+          Xvfb :9 -screen 0 1600x900x24 & sleep 2; openbox & sleep 1
+          (timeout 70 "$RENPY" engines/renpy &) ; sleep 18
+          shot() { import -window root /tmp/shots/$1.png; }; sleep 0; eval $(xdotool getwindowgeometry --shell $(xdotool search --name 'Tic Tac Toe' | tail -1)); echo "window $X $Y $WIDTH $HEIGHT"
+          click() { xdotool mousemove $((X+$1)) $((Y+$2)); sleep .3; xdotool click 1; sleep 1; }
           shot menu; click 640 288; click 464 172; click 640 172; click 640 348; click 816 172; click 816 524; shot win
           click 774 664; xdotool key 1; sleep 2; shot again; xdotool key Escape; sleep 1; click 640 472; click 464 172; sleep 1; shot hard
-          sleep 8; cat /tmp/log1
+          sleep 25
           ARENA_MODE=ready timeout 15 "$RENPY" engines/renpy || true
           (sleep 14; shot stress) & time ARENA_MODE=stress timeout 200 "$RENPY" engines/renpy || true
           head -c 600 /tmp/out/*.json || true; cat engines/renpy/traceback.txt engines/renpy/errors.txt 2>/dev/null; tail -30 engines/renpy/log.txt || true

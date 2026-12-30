@@ -50,7 +50,12 @@ init -4 python:
             speed, direction = rng.uniform(*settings["speed"]), rng.random() * math.tau
             self.speed_x, self.speed_y = math.cos(direction) * speed, math.sin(direction) * speed
             self.spin = rng.uniform(*settings["spin"])
-            self.transform = Transform(MARKS[X if index % 2 == 0 else O], xysize=(size, size), rotate=0.0)
+            self.transform = Transform(MARKS[X if index % 2 == 0 else O], xysize=(size, size), function=self.turn)
+            self.angle = 0.0
+
+        def turn(self, transform, st, at):
+            transform.rotate = self.angle
+            return 0
 
         def move(self, seconds, width, height):
             self.x += self.speed_x * seconds
@@ -64,8 +69,7 @@ init -4 python:
                 self.speed_y = abs(self.speed_y)
             elif self.y > height:
                 self.speed_y = -abs(self.speed_y)
-            self.transform.rotate += self.spin * seconds
-            self.transform.update()
+            self.angle += self.spin * seconds
 
     class StressTest(renpy.Displayable):
         """Adds moving, spinning marks until frames take too long."""
