@@ -23,12 +23,17 @@ jobs:
           ARENA_MODE=ready timeout 60 gm-cli run --target windows game-engine-arena.yyp >/dev/null 2>&1 || true
           ARENA_MODE=stress timeout 240 gm-cli run --target windows game-engine-arena.yyp 2>&1 | tail -4 || true
           for f in /c/t/out/*; do echo "OUT $f $(cat $f)"; done
-          echo "TEST page"; cat /c/t/web/index.html | grep -v '^\s*$' | sed -n '270,900p' | cut -c1-170
       - run: |
           mkdir -p /c/w/shots && cd /c/w && npm init -y >/dev/null && npm i --no-audit --no-fund playwright-core >/dev/null
-          (cd /c/t/web && python -m http.server 8202 >/dev/null 2>&1 &) ; sleep 3
+          (cd "$GITHUB_WORKSPACE" && mkdir -p build/gamemaker && cp -r /c/t/web build/gamemaker/web && node scripts/build-site.mjs); (cd "$GITHUB_WORKSPACE/dist/play/gamemaker" && python -m http.server 8202 >/dev/null 2>&1 &) ; sleep 3
           cp "$GITHUB_WORKSPACE/.github/play.mjs" . && node play.mjs
       - if: always()
         run: |
           cd /c/w/shots && git init -q && git checkout -q -b try-shots && git add -A && git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm shots
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" try-shots
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd engines/gamemaker; npx -y @gamemaker/gm-cli@2.4.1 package --target operagx -o /tmp/web.zip game-engine-arena.yyp 2>&1 | grep -v Chunk | tail -8; unzip -l /tmp/web.zip

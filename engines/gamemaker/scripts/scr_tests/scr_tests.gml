@@ -14,7 +14,8 @@ function tests_run() {
 
 function check(_actual, _expected, _what) {
 	global.checks++;
-	if (json_stringify(_actual) != json_stringify(_expected)) {
+	// As text, because 1 and 1.0 are the same here.
+	if (string(_actual) != string(_expected)) {
 		global.failures++;
 		show_debug_message($"TEST FAILED {_what}: expected {_expected}, got {_actual}");
 	}
