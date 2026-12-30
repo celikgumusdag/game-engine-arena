@@ -26,9 +26,12 @@ init -30 python:
     config.screen_width, config.screen_height = look["window"]
     if renpy.emscripten:
         import emscripten
-        # An upright phone gets an upright game.
-        if emscripten.run_script_int("window.innerHeight > window.innerWidth ? 1 : 0"):
-            config.screen_width, config.screen_height = config.screen_height, config.screen_width
+        # Fill the page, whatever its shape. The shorter side always fits the square block.
+        page_width = emscripten.run_script_int("window.innerWidth")
+        page_height = emscripten.run_script_int("window.innerHeight")
+        shorter = min(page_width, page_height)
+        config.screen_width = look["block"] * page_width // shorter
+        config.screen_height = look["block"] * page_height // shorter
 
 init python:
     build.name = "game-engine-arena-renpy"

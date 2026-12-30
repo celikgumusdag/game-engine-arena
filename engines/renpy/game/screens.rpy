@@ -14,6 +14,13 @@ init -5 python:
         tinted = Transform("shared/box.png", matrixcolor=TintMatrix(look["colors"][color]))
         return Frame(tinted, radius, radius)
 
+    # A screen closes when an action returns something, so these return nothing.
+    def press(game, cell):
+        game.play(cell)
+
+    def answer(game):
+        game.play_computer()
+
     def cell_place(cell):
         return (look["board"]["x"] + cell % 3 * PITCH, look["board"]["y"] + cell // 3 * PITCH)
 
@@ -53,10 +60,10 @@ screen choose():
 screen board(game):
     default line = WinningLine(game)
     if game.is_computer_turn():
-        timer seconds("computer") action Function(game.play_computer)
+        timer seconds("computer") action Function(answer, game)
     key "game_menu" action Return()
     for cell in range(9):
-        key ("K_%d" % (cell + 1)) action Function(game.play, cell)
+        key ("K_%d" % (cell + 1)) action Function(press, game, cell)
     add Solid(look["colors"]["background"])
     fixed style "block_fixed":
         text game.status() size look["text"]["status"] xalign 0.5 ypos 47 yanchor 0.5
@@ -67,7 +74,7 @@ screen board(game):
                 padding (0, 0)
                 background box("cell")
                 hover_background box("cellHover")
-                action Function(game.play, cell)
+                action Function(press, game, cell)
                 if game.board[cell] != EMPTY:
                     add Transform(MARKS[game.board[cell]], xysize=(MARK, MARK)) at appear pos (CELL // 2, CELL // 2)
         add line
