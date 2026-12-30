@@ -3,6 +3,7 @@
     "shared": "engines/godot/shared",
     "command": "godot",
     "clean": ["engines/godot/.godot", "build/godot/windows"],
+    "create": "build/godot/windows",
     "build": ["--headless", "--path", "engines/godot", "--export-release", "Windows"],
     "output": "build/godot/windows",
     "program": "game-engine-arena-godot.exe",
@@ -17,8 +18,9 @@
     "shared": "engines/renpy/game/shared",
     "command": "renpy",
     "clean": ["build/renpy/windows"],
+    "create": "build/renpy/windows",
     "build": ["{home}/launcher", "distribute", "{root}/engines/renpy", "--package", "win", "--format", "directory", "--destination", "{root}/build/renpy/windows"],
-    "output": "build/renpy/windows",
+    "output": "build/renpy/windows/game-engine-arena-renpy-win",
     "program": "game-engine-arena-renpy.exe",
     "source": {
       "folder": "engines/renpy/game",

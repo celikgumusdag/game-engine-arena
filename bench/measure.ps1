@@ -42,7 +42,7 @@ function Wait-ForFile([string] $Path, [System.Diagnostics.Process] $Process, [in
 
 Write-Host "Building $Engine..."
 foreach ($path in $config.clean) { if (Test-Path $path) { Remove-Item $path -Recurse -Force } }
-New-Item -ItemType Directory -Force $config.output, $Results | Out-Null
+New-Item -ItemType Directory -Force $config.create, $Results | Out-Null
 $clock = [System.Diagnostics.Stopwatch]::StartNew()
 $folder = Split-Path (Get-Command $Command).Source
 $arguments = $config.build -replace '\{home\}', $folder -replace '\{root\}', (Get-Location).Path | ForEach-Object { "`"$_`"" }
