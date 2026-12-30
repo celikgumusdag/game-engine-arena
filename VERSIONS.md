@@ -4,6 +4,7 @@ What each version of the project changed. What comes next is in the [roadmap](RE
 
 | Version | What changed |
 | :---: | :--- |
+| **0.4.1** | The roadmap shows that the Unity and Unreal versions are written |
 | **0.4.0** | Playable GameMaker version, now before Unity because it can be built without waiting for a license |
 | **0.3.0** | Playable Ren'Py version, and the measuring script now works the same way for every engine |
 | **0.2.0** | Playable Godot version with the stress test, shared rules cases and look, measuring script and comparison page |

@@ -22,7 +22,7 @@
   <a href="https://www.renpy.org"><img src="docs/badges/renpy.svg" alt="Ren'Py version"></a>
 </p>
 
-> **Status:** the Godot, GameMaker and Ren'Py versions are playable, nothing is measured yet. Unity is next. See the [roadmap](#roadmap).
+> **Status:** the Godot, GameMaker and Ren'Py versions are playable, nothing is measured yet. Unity and Unreal Engine are written but have not run yet, and wait on their own branches. See the [roadmap](#roadmap).
 
 ## Screenshots
 
@@ -136,8 +136,8 @@ The engines that need the least setup come first. Each step ends with something 
 | **0.2** | Shared rules and images, **Godot** version, stress test, measuring script | Done |
 | **0.3** | **Ren'Py** version | Done |
 | **0.4** | **GameMaker** version | Done |
-| **0.5** | **Unity** version | Next |
-| **0.6** | **Unreal Engine** version | Planned |
+| **0.5** | **Unity** version | Written, not run yet ([branch](https://github.com/celikgumusdag/game-engine-arena/tree/unity)) |
+| **0.6** | **Unreal Engine** version | Written, not compiled yet ([branch](https://github.com/celikgumusdag/game-engine-arena/tree/unreal)) |
 | **1.0** | All five engines measured on the same PC | Planned |
 
 [VERSIONS.md](VERSIONS.md) lists what each version changed.
