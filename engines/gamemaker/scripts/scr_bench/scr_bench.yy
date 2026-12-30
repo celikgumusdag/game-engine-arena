@@ -1,0 +1,13 @@
+{
+  "$GMScript":"",
+  "%Name":"scr_bench",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_bench",
+  "parent":{
+    "name":"App",
+    "path":"folders/App.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

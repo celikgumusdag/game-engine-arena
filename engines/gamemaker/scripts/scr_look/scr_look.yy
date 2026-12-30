@@ -1,0 +1,13 @@
+{
+  "$GMScript":"",
+  "%Name":"scr_look",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_look",
+  "parent":{
+    "name":"App",
+    "path":"folders/App.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

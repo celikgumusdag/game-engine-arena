@@ -13,14 +13,18 @@ jobs:
       - uses: actions/checkout@v4
       - run: npm i -g @gamemaker/gm-cli@2.4.1
       - run: |
-          mkdir -p /c/t && cd /c/t
-          gm-cli init --no-interactive -n arena -t "Blank" --no-ai --no-actions --toolchain GMS2@2026.0.0.23 2>&1 | tail -30 || true
-          cd arena; for c in "help" "HELP" "--help" "commands"; do echo "== eval $c"; gm-cli resourcetool eval "$c" arena.yyp 2>&1 | head -80; done
-          echo "== compile"; gm-cli compile --target windows --toolchain GMS2@2026.0.0.23 arena.yyp 2>&1 | tail -30 || true
-          find .gmcache/build-gms2-windows-VM -type f | head -40
-          gm-cli package --target operagx --toolchain GMS2@2026.0.0.23 -o /c/t/gx.zip arena.yyp 2>&1 | tail -3
-          unzip -l /c/t/gx.zip
+          cd engines/gamemaker; mkdir -p /c/t/{test,web}
+          gm-cli package --target operagx --config Test -o 'C:\t\test.zip' game-engine-arena.yyp 2>&1 | tail -25
+          gm-cli package --target operagx -o 'C:\t\web.zip' game-engine-arena.yyp 2>&1 | grep -v Chunk | tail -8
+          (cd /c/t/test && 7z x ../test.zip >/dev/null); (cd /c/t/web && 7z x ../web.zip >/dev/null && find . -type f | xargs ls -la)
       - if: always()
         run: |
-          cd /c/t/arena && rm -rf .git && git init -q && git checkout -q -b try-gm && git add -A && git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm blank
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" try-gm
+          cd engines/gamemaker; gm-cli compile --target windows game-engine-arena.yyp 2>&1 | grep -v Chunk | tail -12 || true
+      - run: |
+          mkdir -p /c/w/shots && cd /c/w && npm init -y >/dev/null && npm i --no-audit --no-fund playwright-core >/dev/null
+          (cd /c/t/test && python -m http.server 8201 >/dev/null 2>&1 &) ; (cd /c/t/web && python -m http.server 8202 >/dev/null 2>&1 &) ; sleep 3
+          cp "$GITHUB_WORKSPACE/.github/play.mjs" . && node play.mjs
+      - if: always()
+        run: |
+          cd /c/w/shots && git init -q && git checkout -q -b try-shots && git add -A && git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm shots
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" try-shots

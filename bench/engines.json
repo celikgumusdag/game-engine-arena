@@ -28,5 +28,14 @@
       "skip": ["tests"],
       "comment": "#"
     }
+  },
+  "gamemaker": {
+    "shared": "engines/gamemaker/datafiles",
+    "source": {
+      "folder": "engines/gamemaker",
+      "extensions": [".gml"],
+      "skip": ["scr_tests", ".gmcache"],
+      "comment": "//"
+    }
   }
 }
