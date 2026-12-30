@@ -14,15 +14,19 @@ jobs:
       - run: npm i -g @gamemaker/gm-cli@2.4.1
       - run: |
           cd engines/gamemaker; mkdir -p /c/t/{test,web}
-          gm-cli package --target operagx --config Test -o 'C:\t\test.zip' game-engine-arena.yyp 2>&1 | grep -v Chunk | grep -i 'error\|warn\|gml\|created\|fail' | head -40
           gm-cli package --target operagx -o 'C:\t\web.zip' game-engine-arena.yyp 2>&1 | grep -v Chunk | tail -8
-          (cd /c/t/test && 7z x ../test.zip >/dev/null); (cd /c/t/web && 7z x ../web.zip >/dev/null && find . -type f | xargs ls -la)
+          (cd /c/t/web && 7z x ../web.zip >/dev/null && find . -type f | xargs ls -la)
       - if: always()
         run: |
-          cd engines/gamemaker; gm-cli compile --target windows game-engine-arena.yyp 2>&1 | grep -v Chunk | tail -12 || true
+          cd engines/gamemaker; time timeout 240 gm-cli run --target windows --config Test game-engine-arena.yyp 2>&1 | grep -v Chunk | tail -15 || true
+          mkdir -p /c/t/out; export ARENA_OUTPUT='C:\t\out'
+          ARENA_MODE=ready timeout 60 gm-cli run --target windows game-engine-arena.yyp >/dev/null 2>&1 || true
+          ARENA_MODE=stress timeout 240 gm-cli run --target windows game-engine-arena.yyp 2>&1 | tail -4 || true
+          for f in /c/t/out/*; do echo "OUT $f $(cat $f)"; done
+          echo "TEST page"; cat /c/t/web/index.html | head -c 9000 | grep -v "^\s*$" | cut -c1-160
       - run: |
           mkdir -p /c/w/shots && cd /c/w && npm init -y >/dev/null && npm i --no-audit --no-fund playwright-core >/dev/null
-          (cd /c/t/test && python -m http.server 8201 >/dev/null 2>&1 &) ; (cd /c/t/web && python -m http.server 8202 >/dev/null 2>&1 &) ; sleep 3
+          (cd /c/t/web && python -m http.server 8202 >/dev/null 2>&1 &) ; sleep 3
           cp "$GITHUB_WORKSPACE/.github/play.mjs" . && node play.mjs
       - if: always()
         run: |

@@ -7,8 +7,10 @@ global.mode = MODE.TWO_PLAYERS;
 window_width = 0;
 window_height = 0;
 
-if (RUN_TESTS) tests_run();
-if (bench_mode() == "stress") {
+if (RUN_TESTS) {
+	tests_run();
+	game_end();
+} else if (bench_mode() == "stress") {
 	room_goto(rm_stress);
 } else if (bench_mode() == "ready") {
 	// The menu is on screen once the first frame has been drawn.
