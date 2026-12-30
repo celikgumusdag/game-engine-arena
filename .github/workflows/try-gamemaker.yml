@@ -23,7 +23,7 @@ jobs:
           ARENA_MODE=ready timeout 60 gm-cli run --target windows game-engine-arena.yyp >/dev/null 2>&1 || true
           ARENA_MODE=stress timeout 240 gm-cli run --target windows game-engine-arena.yyp 2>&1 | tail -4 || true
           for f in /c/t/out/*; do echo "OUT $f $(cat $f)"; done
-          echo "TEST page"; cat /c/t/web/index.html | head -c 9000 | grep -v "^\s*$" | cut -c1-160
+          echo "TEST page"; cat /c/t/web/index.html | grep -v '^\s*$' | sed -n '270,900p' | cut -c1-170
       - run: |
           mkdir -p /c/w/shots && cd /c/w && npm init -y >/dev/null && npm i --no-audit --no-fund playwright-core >/dev/null
           (cd /c/t/web && python -m http.server 8202 >/dev/null 2>&1 &) ; sleep 3

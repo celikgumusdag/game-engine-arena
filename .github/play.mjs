@@ -7,7 +7,8 @@ async function open(port, W, H, touch, wait) {
   await p.goto(`http://localhost:${port}/`); await p.waitForTimeout(wait);
   const r=await p.evaluate(()=>{const c=document.querySelector('canvas').getBoundingClientRect();return [c.x,c.y,c.width,c.height,innerWidth,innerHeight]});console.log('canvas',r.join(' '));
   const s=Math.min(r[2],r[3])/720, ox=r[0]+(r[2]-720*s)/2, oy=r[1]+(r[3]-720*s)/2;
-  p.hit=async(x,y)=>{ touch?await p.touchscreen.tap(ox+x*s,oy+y*s):await p.mouse.click(ox+x*s,oy+y*s,{delay:60}); await p.waitForTimeout(900)};
+  const cdp=await c.newCDPSession(p); const finger=async(x,y)=>{await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await p.waitForTimeout(120);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})};
+  p.hit=async(x,y)=>{ touch?await finger(ox+x*s,oy+y*s):await p.mouse.click(ox+x*s,oy+y*s,{delay:60}); await p.waitForTimeout(900)};
   p.shot=(n)=>p.screenshot({path:`shots/${n}.png`});
   return p;
 }

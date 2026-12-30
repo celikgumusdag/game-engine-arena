@@ -78,14 +78,14 @@ function test_stress() {
 	var _settings = { start: 100, growth: 1.25, warmup: 0, step: 2000, limit: 20 };
 	var _meter = new StressMeter(_settings);
 	_feed(_meter, 16);
-	check([_meter.count, _meter.score], [125, 100], "One step passed");
+	check([_meter.count, _meter.passed], [125, 100], "One step passed");
 	_feed(_meter, 16);
-	check([_meter.count, _meter.score], [157, 125], "Growth is rounded up");
+	check([_meter.count, _meter.passed], [157, 125], "Growth is rounded up");
 	_feed(_meter, 25);
-	check([_meter.done, _meter.score], [true, 125], "The last passed step is the score");
+	check([_meter.done, _meter.passed], [true, 125], "The last passed step is the score");
 	_meter = new StressMeter(_settings);
 	_feed(_meter, 20);
-	check([_meter.done, _meter.score], [true, 0], "A failed first step scores 0");
+	check([_meter.done, _meter.passed], [true, 0], "A failed first step scores 0");
 	_settings.warmup = 1000;
 	_meter = new StressMeter(_settings);
 	repeat (5) _meter.add_frame(200);

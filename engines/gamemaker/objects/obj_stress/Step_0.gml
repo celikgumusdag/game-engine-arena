@@ -10,7 +10,7 @@ if (!meter.done) {
 	add_marks();
 	exit;
 }
-array_push(scores, meter.score);
+array_push(scores, meter.passed);
 if (!is_benchmark) exit;
 if (array_length(scores) < global.look.stress.runs) {
 	start_run();

@@ -2,7 +2,7 @@
 /// @param {Struct} _settings
 function StressMeter(_settings) constructor {
 	count = _settings.start;
-	score = 0;
+	passed = 0;
 	done = false;
 	elapsed = 0;
 	growth = _settings.growth;
@@ -28,7 +28,7 @@ function StressMeter(_settings) constructor {
 		if (_slowest_allowed >= limit) {
 			done = true;
 		} else {
-			score = count;
+			passed = count;
 			count = ceil(count * growth);
 		}
 	};
