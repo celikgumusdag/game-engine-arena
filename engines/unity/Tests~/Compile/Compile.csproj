@@ -1,0 +1,14 @@
+<!-- Checks that the scripts fit Unity's API, without Unity. The scripts in Assets/Editor are not covered. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Unity fills serialized fields itself. -->
+    <NoWarn>CS0649</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/Scripts/**/*.cs" />
+    <PackageReference Include="UnityEngine.Modules" Version="6000.*" IncludeAssets="compile" />
+  </ItemGroup>
+</Project>

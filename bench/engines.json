@@ -44,5 +44,21 @@
       "skip": ["scr_tests", ".gmcache"],
       "comment": "//"
     }
+  },
+  "unity": {
+    "shared": "engines/unity/Assets/Resources",
+    "without": ["rules-cases.json"],
+    "command": "Unity.exe",
+    "clean": ["engines/unity/Library", "build/unity/windows"],
+    "create": "build/unity/windows",
+    "build": ["-batchmode", "-quit", "-projectPath", "{root}/engines/unity", "-executeMethod", "Builder.Windows", "-logFile", "-"],
+    "output": "build/unity/windows",
+    "program": "game-engine-arena-unity.exe",
+    "source": {
+      "folder": "engines/unity",
+      "extensions": [".cs"],
+      "skip": ["Tests~", "Library"],
+      "comment": "//"
+    }
   }
 }

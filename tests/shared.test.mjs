@@ -41,8 +41,9 @@ test('the committed cases match the rules', () => {
 });
 
 test('every engine carries an exact copy of the shared files', () => {
-  for (const [engine, { shared: folder }] of Object.entries(JSON.parse(readFileSync('bench/engines.json', 'utf8')))) {
+  for (const [engine, { shared: folder, without = [] }] of Object.entries(JSON.parse(readFileSync('bench/engines.json', 'utf8')))) {
     for (const name of ['rules-cases.json', 'theme.json', 'x.png', 'o.png', 'box.png', 'Rubik-Medium.ttf', 'Rubik-Bold.ttf']) {
+      if (without.includes(name)) continue;
       assert.ok(readFileSync(join('shared', name)).equals(readFileSync(join(folder, name))), `${engine}: ${name}`);
     }
   }

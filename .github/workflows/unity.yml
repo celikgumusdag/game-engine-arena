@@ -1,0 +1,58 @@
+name: Unity
+
+# Tests the rules and checks the scripts without Unity. Building needs the secrets UNITY_LICENSE,
+# UNITY_EMAIL and UNITY_PASSWORD, and is skipped until they exist.
+on:
+  push:
+    branches: [main, unity]
+    paths: [engines/unity/**, shared/**, .github/workflows/unity.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet run --project engines/unity/Tests~/Logic -- shared/rules-cases.json
+      - run: dotnet build engines/unity/Tests~/Compile
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: StandaloneWindows64, method: Builder.Windows, folder: windows }
+          - { target: WebGL, method: Builder.Web, folder: web }
+    steps:
+      - if: env.UNITY_LICENSE == ''
+        run: echo "::notice::Skipped, because the secret UNITY_LICENSE does not exist yet."
+      - if: env.UNITY_LICENSE != ''
+        uses: actions/checkout@v4
+      - if: env.UNITY_LICENSE != ''
+        uses: game-ci/unity-builder@v4
+        with:
+          projectPath: engines/unity
+          targetPlatform: ${{ matrix.target }}
+          buildMethod: ${{ matrix.method }}
+          versioning: None
+          allowDirtyBuild: true
+          containerRegistryImageVersion: 4
+      - if: env.UNITY_LICENSE != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-${{ matrix.folder }}
+          path: build/unity/${{ matrix.folder }}
+          if-no-files-found: error
+          retention-days: 7
