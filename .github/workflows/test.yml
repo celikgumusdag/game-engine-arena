@@ -33,3 +33,12 @@ jobs:
       - uses: ./.github/actions/godot
       - run: godot --headless --path engines/godot --import
       - run: godot --headless --path engines/godot --script tests/run.gd
+
+  renpy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover engines/renpy/tests
+      - uses: ./.github/actions/renpy
+      - run: |
+          "$RENPY" engines/renpy lint --error-code

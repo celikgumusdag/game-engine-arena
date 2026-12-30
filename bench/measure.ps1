@@ -20,7 +20,10 @@ $config = (Get-Content bench/engines.json -Raw | ConvertFrom-Json).$Engine
 if (-not $config) { throw "bench/engines.json has no engine '$Engine'." }
 if (-not $Command) { $Command = $config.command }
 $settings = (Get-Content shared/theme.json -Raw | ConvertFrom-Json).stress
-$data = Join-Path $env:APPDATA $config.data
+# The games read these two variables. They write their numbers into the output folder.
+$data = Join-Path ([IO.Path]::GetTempPath()) "arena-$Engine"
+New-Item -ItemType Directory -Force $data | Out-Null
+$env:ARENA_OUTPUT = $data
 
 function Get-Median([double[]] $Values) {
   $sorted = @($Values | Sort-Object)
@@ -39,9 +42,11 @@ function Wait-ForFile([string] $Path, [System.Diagnostics.Process] $Process, [in
 
 Write-Host "Building $Engine..."
 foreach ($path in $config.clean) { if (Test-Path $path) { Remove-Item $path -Recurse -Force } }
-New-Item -ItemType Directory -Force $config.output, $Results | Out-Null
+New-Item -ItemType Directory -Force $config.create, $Results | Out-Null
 $clock = [System.Diagnostics.Stopwatch]::StartNew()
-$build = Start-Process $Command -ArgumentList $config.build -NoNewWindow -PassThru
+$folder = Split-Path (Get-Command $Command).Source
+$arguments = $config.build -replace '\{home\}', $folder -replace '\{root\}', (Get-Location).Path | ForEach-Object { "`"$_`"" }
+$build = Start-Process $Command -ArgumentList $arguments -NoNewWindow -PassThru
 # Reading the handle once keeps the exit code available.
 $null = $build.Handle
 $build.WaitForExit()
@@ -56,10 +61,11 @@ Remove-Item $zip
 
 Write-Host 'Measuring startup and memory...'
 $ready = Join-Path $data 'ready.json'
+$env:ARENA_MODE = 'ready'
 $startups = foreach ($run in 1..$settings.runs) {
   if (Test-Path $ready) { Remove-Item $ready }
   $clock = [System.Diagnostics.Stopwatch]::StartNew()
-  $game = Start-Process $program -ArgumentList '--', '--ready' -PassThru
+  $game = Start-Process $program -PassThru
   Wait-ForFile $ready $game 60
   $clock.Elapsed.TotalMilliseconds
   if ($run -eq $settings.runs) {
@@ -73,10 +79,13 @@ $startups = foreach ($run in 1..$settings.runs) {
 $version = (Get-Content $ready -Raw | ConvertFrom-Json).engine
 
 Write-Host 'Running the stress test. Leave the PC alone until it is done...'
+$env:ARENA_MODE = 'stress'
 $stress = Join-Path $data 'stress.json'
 if (Test-Path $stress) { Remove-Item $stress }
-$game = Start-Process $program -ArgumentList '--', '--stress' -PassThru
+$game = Start-Process $program -PassThru
+$null = $game.Handle
 if (-not $game.WaitForExit(30 * 60 * 1000)) { $game.Kill(); throw 'The stress test took over 30 minutes.' }
+Remove-Item Env:ARENA_MODE, Env:ARENA_OUTPUT
 $scores = @((Get-Content $stress -Raw | ConvertFrom-Json).scores)
 
 $system = Get-CimInstance Win32_OperatingSystem

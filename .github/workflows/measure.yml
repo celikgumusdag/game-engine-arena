@@ -1,0 +1,40 @@
+name: Try measuring
+
+# Checks that the measuring script works on Windows. This machine has no graphics card and
+# changes between runs, so its numbers are only shown in the log and never published.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [bench/**, .github/workflows/measure.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the engines
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $engines = Get-Content engines.json -Raw | ConvertFrom-Json
+          $godot = ($engines | Where-Object id -eq godot).version
+          $source = "https://github.com/godotengine/godot/releases/download/$godot-stable"
+          Invoke-WebRequest "$source/Godot_v$godot-stable_win64.exe.zip" -OutFile godot.zip
+          Expand-Archive godot.zip C:/godot
+          Move-Item "C:/godot/Godot_v$godot-stable_win64.exe" C:/godot/godot.exe
+          Invoke-WebRequest "$source/Godot_v$godot-stable_export_templates.tpz" -OutFile templates.zip
+          $folder = "$env:APPDATA/Godot/export_templates/$godot.stable"
+          7z e templates.zip "-o$folder" templates/version.txt templates/windows_release_x86_64.exe templates/windows_debug_x86_64.exe -y | Out-Null
+          $renpy = ($engines | Where-Object id -eq renpy).version
+          Invoke-WebRequest "https://www.renpy.org/dl/$renpy/renpy-$renpy-sdk.zip" -OutFile renpy.zip
+          7z x renpy.zip -oC:/ -y | Out-Null
+          Rename-Item "C:/renpy-$renpy-sdk" renpy
+      - run: ./bench/measure.ps1 godot -Command C:/godot/godot.exe -Results out
+      - run: ./bench/measure.ps1 renpy -Command C:/renpy/renpy.exe -Results out

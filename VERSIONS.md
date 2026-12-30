@@ -4,5 +4,6 @@ What each version of the project changed. What comes next is in the [roadmap](RE
 
 | Version | What changed |
 | :---: | :--- |
+| **0.3.0** | Playable Ren'Py version, and the measuring script now works the same way for every engine |
 | **0.2.0** | Playable Godot version with the stress test, shared rules cases and look, measuring script and comparison page |
 | **0.1.0** | Design, choice of the five engines and their versions, plan for the Godot version |

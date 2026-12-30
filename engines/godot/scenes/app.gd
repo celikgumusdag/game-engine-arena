@@ -1,13 +1,14 @@
 extends Node
-## Shared by all scenes: the look from shared/theme.json, the chosen mode and the launch options.
+## Shared by all scenes: the look from shared/theme.json, the chosen mode and the measuring options.
 ##
-## Options go after `--`:
-##   --ready   write user://ready.json once the menu is on screen
-##   --stress  run the stress test, write user://stress.json and quit
+## The measuring script sets these environment variables:
+##   ARENA_MODE    ready: write ready.json once the menu is on screen
+##                 stress: run the stress test, write stress.json and quit
+##   ARENA_OUTPUT  the folder for those files
 
 var style: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://shared/theme.json"))
 var mode := Match.Mode.TWO_PLAYERS
-var is_benchmark := "--stress" in OS.get_cmdline_user_args()
+var is_benchmark := OS.get_environment("ARENA_MODE") == "stress"
 var medium: FontFile = preload("res://shared/Rubik-Medium.ttf")
 var bold: FontFile = preload("res://shared/Rubik-Bold.ttf")
 
@@ -16,7 +17,7 @@ func _ready() -> void:
 	get_tree().root.theme = _make_theme()
 	if is_benchmark:
 		open.call_deferred("stress")
-	elif "--ready" in OS.get_cmdline_user_args():
+	elif OS.get_environment("ARENA_MODE") == "ready":
 		await RenderingServer.frame_post_draw
 		save("ready", {engine = engine_version()})
 
@@ -36,7 +37,7 @@ func engine_version() -> String:
 
 func save(file: String, data: Dictionary) -> void:
 	# Written under another name first, so that nobody reads half a file.
-	var path := "user://%s.json" % file
+	var path := OS.get_environment("ARENA_OUTPUT").path_join(file + ".json")
 	var output := FileAccess.open(path + ".tmp", FileAccess.WRITE)
 	output.store_string(JSON.stringify(data))
 	output.close()

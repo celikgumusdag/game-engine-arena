@@ -22,19 +22,19 @@
   <a href="https://www.renpy.org"><img src="docs/badges/renpy.svg" alt="Ren'Py version"></a>
 </p>
 
-> **Status:** the Godot version is playable, nothing is measured yet. Ren'Py is next. See the [roadmap](#roadmap).
+> **Status:** the Godot and Ren'Py versions are playable, nothing is measured yet. Unity is next. See the [roadmap](#roadmap).
 
 ## Screenshots
 
-The Godot version, on a computer and on a phone.
+The same game in Godot and in Ren'Py.
 
 <p align="center">
-  <img src="docs/screenshots/menu.jpg" alt="Menu with Two players, Easy, Hard and Stress test" width="400">
-  <img src="docs/screenshots/game.jpg" alt="X wins with a diagonal line" width="400">
+  <img src="docs/screenshots/game.jpg" alt="Godot: X wins with a diagonal line" width="400">
+  <img src="docs/screenshots/renpy.jpg" alt="Ren'Py: the same game with the same look" width="400">
 </p>
 <p align="center">
+  <img src="docs/screenshots/menu.jpg" alt="Menu with Two players, Easy, Hard and Stress test" width="400">
   <img src="docs/screenshots/stress.jpg" alt="Many moving X and O marks in the stress test" width="400">
-  <img src="docs/screenshots/phone.jpg" alt="The board on an upright phone" width="104">
 </p>
 
 ## Why this project
@@ -134,8 +134,8 @@ The engines that need the least setup come first. Each step ends with something 
 | :---: | :--- | :--- |
 | **0.1** | Design, engine choice and plan | Done |
 | **0.2** | Shared rules and images, **Godot** version, stress test, measuring script | Done |
-| **0.3** | **Ren'Py** version | Next |
-| **0.4** | **Unity** version and the first comparison, with three engines | Planned |
+| **0.3** | **Ren'Py** version | Done |
+| **0.4** | **Unity** version and the first comparison, with three engines | Next |
 | **0.5** | **GameMaker** version | Planned |
 | **0.6** | **Unreal Engine** version | Planned |
 | **1.0** | All five engines measured on the same PC | Planned |
@@ -171,15 +171,26 @@ Put Godot 4.8 on your PATH as `godot`, or open `engines/godot` in the editor.
 | `godot --headless --path engines/godot --script tests/run.gd` | Runs the tests |
 | `godot --headless --path engines/godot --export-release Web` | Makes the browser version in `build/` (create `build/godot/web` first) |
 
+### Ren'Py
+
+`renpy` stands for `renpy.sh` or `renpy.exe` in the Ren'Py SDK. You can also open `engines/renpy` in its launcher.
+
+| Command | What it does |
+| :--- | :--- |
+| `renpy engines/renpy` | Starts the game |
+| `renpy engines/renpy lint` | Checks the scripts |
+| `python3 -m unittest discover engines/renpy/tests` | Runs the tests, without Ren'Py |
+
 ### Measuring
 
 On a Windows PC, with nothing else running:
 
 ```powershell
 .\bench\measure.ps1 godot
+.\bench\measure.ps1 renpy -Command C:\renpy\renpy.exe
 ```
 
-It builds the game, measures it and writes `results/godot.json`, which the comparison page shows.
+It builds the game, measures it and writes one file in `results/`, which the comparison page shows.
 
 ## Architecture
 
@@ -217,7 +228,7 @@ tests/         # Tests for the scripts and shared files
 engines.json   # The engines and their versions
 engines/
 ├── godot/     # logic/ has the rules, scenes/ shows them
-├── renpy/     # 0.3
+├── renpy/     # game/logic/ has the rules, game/screens.rpy shows them
 ├── unity/     # 0.4
 ├── gamemaker/ # 0.5
 └── unreal/    # 0.6

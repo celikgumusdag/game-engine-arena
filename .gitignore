@@ -7,3 +7,13 @@ build/
 .godot/
 *.import
 !engines/godot/**/*.import
+*.rpyc
+*.rpymc
+*.rpyb
+__pycache__/
+engines/renpy/game/cache/
+engines/renpy/game/saves/
+engines/renpy/log.txt
+engines/renpy/errors.txt
+engines/renpy/traceback.txt
+engines/renpy/lint.txt
