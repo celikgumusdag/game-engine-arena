@@ -22,7 +22,20 @@
   <a href="https://www.renpy.org"><img src="docs/badges/renpy.svg" alt="Ren'Py version"></a>
 </p>
 
-> **Status:** designed, not built yet. The Godot version comes first. See the [roadmap](#roadmap).
+> **Status:** the Godot version is playable, nothing is measured yet. Ren'Py is next. See the [roadmap](#roadmap).
+
+## Screenshots
+
+The Godot version, on a computer and on a phone.
+
+<p align="center">
+  <img src="docs/screenshots/menu.jpg" alt="Menu with Two players, Easy, Hard and Stress test" width="400">
+  <img src="docs/screenshots/game.jpg" alt="X wins with a diagonal line" width="400">
+</p>
+<p align="center">
+  <img src="docs/screenshots/stress.jpg" alt="Many moving X and O marks in the stress test" width="400">
+  <img src="docs/screenshots/phone.jpg" alt="The board on an upright phone" width="104">
+</p>
 
 ## Why this project
 
@@ -74,18 +87,18 @@ Every version has the same features:
 - **Two players**, or against the computer on **Easy** (random moves) or **Hard** (never loses).
 - **Mouse, touch and keyboard**, with keys 1 to 9 for the squares.
 - **The same look**: shared images, colors, sizes and animation times.
-- **The same opponent**: on Hard, every engine picks the same move for the same board, so it can be tested.
+- **The same opponent**: on Hard, every engine picks the same move for the same board. All 4,520 boards on which a move is possible are tested.
 
 ### The stress test
 
 Tic Tac Toe runs smoothly everywhere, so it says little about speed. The stress test does:
 
-1. Start with 100 moving, spinning X and O marks.
+1. Start with 100 moving, spinning X and O marks. The first second is a warm-up and does not count.
 2. Every 2 seconds, check the frame time.
 3. Still smooth? Add 25% more.
 4. Stop when 1 in 20 frames takes 20 ms or longer, which is slower than 50 frames per second.
 
-The score is the last number of marks that passed, as the median of 5 runs. No engine gets special tuning.
+The score is the last number of marks that passed, as the median of 5 runs. No engine gets special tuning: every mark is an object of its own, and vertical sync is off with a limit of 60 frames per second.
 
 ## What gets measured
 
@@ -96,7 +109,7 @@ The score is the last number of marks that passed, as the median of 5 runs. No e
 | Startup time | From starting the program until the menu can be used, median of 5 |
 | Memory | After 10 seconds on the menu |
 | Build time | A clean release build |
-| Lines of code | Hand-written source, without comments and blank lines |
+| Lines of code | Hand-written source, without tests, comments, blank lines and scene files |
 | License | Cost and main conditions, with a source and date |
 
 All timed results come from the same Windows PC. There is no overall winner: each metric stands on its own, because the right engine depends on what you are making.
@@ -120,8 +133,8 @@ The engines that need the least setup come first. Each step ends with something 
 | Version | What it brings | Status |
 | :---: | :--- | :--- |
 | **0.1** | Design, engine choice and plan | Done |
-| **0.2** | Shared rules and images, **Godot** version, stress test, measuring script | Next |
-| **0.3** | **Ren'Py** version | Planned |
+| **0.2** | Shared rules and images, **Godot** version, stress test, measuring script | Done |
+| **0.3** | **Ren'Py** version | Next |
 | **0.4** | **Unity** version and the first comparison, with three engines | Planned |
 | **0.5** | **GameMaker** version | Planned |
 | **0.6** | **Unreal Engine** version | Planned |
@@ -141,13 +154,36 @@ npm install
 
 | Command | What it does |
 | :--- | :--- |
-| `npm test` | Tests the project scripts and checks the engine versions in this README |
+| `npm test` | Tests the scripts and shared files, and checks the engine versions in this README |
+| `npm run shared` | Remakes the rules cases and images, and copies the shared files to every engine |
+| `npm run site` | Puts the comparison page and the built games in `dist/` |
 | `npm run badges` | Redraws the badges from `package.json` and `engines.json` |
 | `npm run bump minor` | Raises the version; every commit raises the last digit by itself |
 
+### Godot
+
+Put Godot 4.8 on your PATH as `godot`, or open `engines/godot` in the editor.
+
+| Command | What it does |
+| :--- | :--- |
+| `godot --headless --path engines/godot --import` | Prepares the project, needed once |
+| `godot --path engines/godot` | Starts the game |
+| `godot --headless --path engines/godot --script tests/run.gd` | Runs the tests |
+| `godot --headless --path engines/godot --export-release Web` | Makes the browser version in `build/` (create `build/godot/web` first) |
+
+### Measuring
+
+On a Windows PC, with nothing else running:
+
+```powershell
+.\bench\measure.ps1 godot
+```
+
+It builds the game, measures it and writes `results/godot.json`, which the comparison page shows.
+
 ## Architecture
 
-Each engine gets its own native project, written the way that engine expects. They share test cases and images, not code. A shared code library would mean less work, but it would hide the differences this project is about.
+Each engine gets its own native project, written the way that engine expects. They share test cases, images and a font, not code. Every engine carries an exact copy of the shared files, because it can only package what is inside its own project. A shared code library would mean less work, but it would hide the differences this project is about.
 
 ```mermaid
 flowchart LR
@@ -171,23 +207,23 @@ Folders marked with a version arrive with it.
 
 ```text
 art/           # Logo
-docs/          # Design, plans, badges
-scripts/       # Versions and badges
-tests/         # Tests for the scripts
+bench/         # Measuring script and how to build each engine
+docs/          # Design, plans, badges, screenshots
+results/       # One file of measurements per engine
+scripts/       # Shared files, comparison page, versions, badges
+shared/        # Rules cases, look, font and images used by every engine
+site/          # Comparison page
+tests/         # Tests for the scripts and shared files
 engines.json   # The engines and their versions
-shared/        # 0.2: rules cases, theme and images used by every engine
-bench/         # 0.2: measuring script
-results/       # 0.2: one file per engine
-site/          # 0.2: comparison page
 engines/
-├── godot/     # 0.2
+├── godot/     # logic/ has the rules, scenes/ shows them
 ├── renpy/     # 0.3
 ├── unity/     # 0.4
 ├── gamemaker/ # 0.5
 └── unreal/    # 0.6
 ```
 
-The full reasoning is in the [design](docs/design.md), and the next steps are in the [plan for 0.2](docs/plans/0.2-godot.md).
+The full reasoning is in the [design](docs/design.md), and the steps to the first engine are in the [plan for 0.2](docs/plans/0.2-godot.md).
 
 ## Support
 

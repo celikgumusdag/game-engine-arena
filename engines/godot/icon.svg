@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="Game Engine Arena">
+  <rect width="192" height="192" rx="42" fill="#141a2e"/>
+  <g stroke="#3a4668" stroke-width="6" stroke-linecap="round"><path d="M74 30v132M118 30v132M30 74h132M30 118h132"/></g>
+  <g fill="none" stroke-width="9" stroke-linecap="round">
+    <path d="M42 42l20 20M62 42L42 62" stroke="#f5b83d"/>
+    <circle cx="140" cy="52" r="11" stroke="#e8605a"/>
+    <path d="M86 86l20 20M106 86l-20 20" stroke="#4aa3df"/>
+    <circle cx="52" cy="140" r="11" stroke="#2fbf7f"/>
+    <path d="M130 130l20 20M150 130l-20 20" stroke="#b48cf2"/>
+  </g>
+</svg>

@@ -1,0 +1,11 @@
+{
+  "godot": {
+    "command": "godot",
+    "clean": ["engines/godot/.godot", "build/godot/windows"],
+    "build": ["--headless", "--path", "engines/godot", "--export-release", "Windows"],
+    "output": "build/godot/windows",
+    "program": "game-engine-arena-godot.exe",
+    "data": "game-engine-arena/godot",
+    "source": { "folder": "engines/godot", "extensions": [".gd"], "skip": ["tests", ".godot"], "comment": "#" }
+  }
+}

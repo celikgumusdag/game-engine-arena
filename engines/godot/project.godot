@@ -1,0 +1,40 @@
+config_version=5
+
+[application]
+
+config/name="Game Engine Arena"
+config/description="Tic Tac Toe and a stress test, the Godot version."
+config/use_custom_user_dir=true
+config/custom_user_dir_name="game-engine-arena/godot"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+config/icon="res://icon.svg"
+run/main_scene="res://scenes/menu.tscn"
+run/max_fps=60
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.0784, 0.102, 0.18, 1)
+
+[autoload]
+
+App="*res://scenes/app.gd"
+
+[display]
+
+window/size/viewport_width=720
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/vsync/vsync_mode=0
+window/handheld/orientation=6
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=false
+environment/defaults/default_clear_color=Color(0.0784, 0.102, 0.18, 1)

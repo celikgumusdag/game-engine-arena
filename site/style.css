@@ -1,0 +1,27 @@
+@font-face { font-family: Rubik; font-weight: 500; font-display: swap; src: url(Rubik-Medium.ttf); }
+@font-face { font-family: Rubik; font-weight: 700; font-display: swap; src: url(Rubik-Bold.ttf); }
+:root { color-scheme: dark; --background: #141a2e; --cell: #212a45; --button: #2d3860; --hover: #3b497b; --text: #f2f4fa; --muted: #9aa5c4; --x: #f5b83d; }
+* { box-sizing: border-box; }
+html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; }
+body { margin: 0 auto; max-width: 960px; padding: max(32px, env(safe-area-inset-top)) 20px 40px; background: var(--background); color: var(--text); font: 500 17px/1.5 Rubik, sans-serif; }
+header { text-align: center; }
+h1 { margin: 12px 0 4px; font-size: clamp(32px, 8vw, 48px); line-height: 1.1; }
+header p, .muted, #note, footer { color: var(--muted); }
+h2 { margin: 40px 0 12px; font-size: 24px; }
+p { max-width: 65ch; }
+header p { margin-inline: auto; }
+#engines { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+#engines li { display: flex; align-items: center; gap: 16px; min-height: 76px; padding: 12px 16px; border-radius: 14px; background: var(--cell); }
+.rank { width: 1.2em; color: var(--x); font-size: 24px; font-weight: 700; text-align: center; }
+.name { flex: 1; min-width: 0; font-weight: 700; font-size: 19px; line-height: 1.3; }
+.name small { display: block; color: var(--muted); font-size: 15px; font-weight: 500; }
+.play { display: grid; place-items: center; min-height: 48px; padding: 0 24px; border-radius: 12px; background: var(--button); color: var(--text); font-weight: 700; text-decoration: none; }
+.play:hover { background: var(--hover); }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.scroll { overflow-x: auto; border-radius: 14px; background: var(--cell); }
+table { width: 100%; border-collapse: collapse; white-space: nowrap; font-variant-numeric: tabular-nums; }
+th, td { padding: 12px 16px; text-align: right; }
+th:first-child { text-align: left; }
+thead th { color: var(--muted); font-size: 15px; }
+tbody tr { border-top: 1px solid var(--button); }
+footer { margin-top: 48px; font-size: 15px; text-align: center; }

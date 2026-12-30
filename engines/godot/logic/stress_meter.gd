@@ -1,0 +1,45 @@
+class_name StressMeter
+extends RefCounted
+## Decides how many marks the stress test shows, from the time each frame takes.
+
+var count: int
+var score := 0
+var done := false
+## Milliseconds since the current step began.
+var elapsed := 0.0
+
+var _growth: float
+## Milliseconds left in which the scene may still be loading.
+var _warmup: float
+var _step: float
+var _limit: float
+var _frames := PackedFloat32Array()
+
+
+func _init(settings: Dictionary) -> void:
+	count = int(settings.start)
+	_growth = settings.growth
+	_warmup = settings.warmup
+	_step = settings.step
+	_limit = settings.limit
+
+
+func add_frame(ms: float) -> void:
+	if done:
+		return
+	if _warmup > 0.0:
+		_warmup -= ms
+		return
+	_frames.append(ms)
+	elapsed += ms
+	if elapsed < _step:
+		return
+	_frames.sort()
+	var slowest_allowed := _frames[ceili(_frames.size() * 0.95) - 1]
+	_frames.clear()
+	elapsed = 0.0
+	if slowest_allowed >= _limit:
+		done = true
+	else:
+		score = count
+		count = ceili(count * _growth)

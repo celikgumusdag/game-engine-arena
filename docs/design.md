@@ -43,11 +43,11 @@ The project fails if an engine gets special tuning that the others do not, or if
 
 - 3x3 board. X always starts. First to three in a row wins; a full board is a draw.
 - Modes: `Two players`, `Easy` (random legal move), `Hard` (minimax, never loses).
-- `Hard` picks the lowest cell index when moves are equally good, so every engine makes the same move and can be tested.
+- `Hard` wins as soon and loses as late as possible, and picks the lowest cell index when moves are equally good, so every engine makes the same move and can be tested.
 - Screens: menu, game, result, stress test.
 - Input: mouse and touch, plus keys 1-9 for cells.
 - Marks scale in over 200 ms. The winning line draws in over 300 ms.
-- Logical canvas is 1280x720, scaled to fit.
+- Everything fits in a 720x720 square in the middle of the window, scaled to fit. It works in a 1280x720 window and on an upright phone.
 
 ## 5. Stress test
 
@@ -56,7 +56,9 @@ The project fails if an engine gets special tuning that the others do not, or if
 3. If it is under 20 ms (50 FPS), increase the count by 25% and continue.
 4. Stop at the first step that fails. The score is the last count that passed.
 
-Rules for every engine: 1280x720 window, frame rate capped at 60, release build, one draw object per sprite, and no custom batching or shaders beyond the engine's defaults. The score is the median of 5 runs.
+The first second of each run is a warm-up and does not count.
+
+Rules for every engine: 1280x720 window, frame rate capped at 60 with vertical sync off, release build, one draw object per sprite, and no custom batching or shaders beyond the engine's defaults. The score is the median of 5 runs.
 
 Ren'Py is a visual novel engine and is expected to score low. The site says so next to its result.
 
@@ -83,6 +85,7 @@ Each game writes a results file to its own user data folder. A PowerShell script
 - `rules-cases.json`: boards with the expected winner, and the expected `Hard` move.
 - `theme.json`: colors, sizes and animation times.
 - `x.png`, `o.png`: sprites for the game and the stress test.
+- Rubik, the font (SIL Open Font License).
 
 Game logic is rewritten in each engine's own language and kept apart from rendering. Each version must pass every case in `rules-cases.json`.
 

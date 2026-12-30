@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Game Engine Arena</title>
+  <meta name="description" content="One small game built in the five most popular game engines, to compare them with measured results.">
+  <meta name="theme-color" content="#141a2e">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <header>
+    <img src="logo.svg" alt="" width="72" height="72">
+    <h1>Game Engine Arena</h1>
+    <p>One small game, built five times, in the five most popular game engines.</p>
+  </header>
+  <main>
+    <section aria-labelledby="engines-title">
+      <h2 id="engines-title">The engines</h2>
+      <ol id="engines"></ol>
+    </section>
+    <section aria-labelledby="results-title">
+      <h2 id="results-title">Results</h2>
+      <p id="note"></p>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="results-title">
+        <table>
+          <thead id="head"></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <section aria-labelledby="stress-title">
+      <h2 id="stress-title">The stress test</h2>
+      <p>It starts with 100 moving, spinning marks and adds 25% every 2 seconds, until 1 in 20 frames takes 20 ms or longer. The score is the last number of marks that stayed smooth. Every game has the test in its menu. In a browser the score depends on your own device, so it does not count here.</p>
+    </section>
+  </main>
+  <footer id="version"></footer>
+</body>
+</html>

@@ -1,0 +1,58 @@
+name: Build
+
+# Makes the Windows and browser versions. They are attached to the run, and a
+# version that ends in .0 also becomes a release.
+on:
+  push:
+    branches: [main]
+    paths: [engines/**, shared/**, site/**, results/**, engines.json, .github/workflows/build.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: ./.github/actions/godot
+        with:
+          templates: true
+      - name: Godot
+        run: |
+          mkdir -p build/godot/windows build/godot/web
+          godot --headless --path engines/godot --export-release Windows
+          godot --headless --path engines/godot --export-release Web
+          test -s build/godot/windows/game-engine-arena-godot.exe
+          test -s build/godot/web/index.wasm
+      - run: node scripts/build-site.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: dist
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: godot-windows
+          path: build/godot/windows
+          retention-days: 7
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -r .version package.json)
+          case $version in *.0) ;; *) exit 0 ;; esac
+          gh release view "v$version" > /dev/null 2>&1 && exit 0
+          (cd build/godot/windows && zip -q -9 "$RUNNER_TEMP/godot-windows.zip" *)
+          gh release create "v$version" "$RUNNER_TEMP/godot-windows.zip" --target "$GITHUB_SHA" \
+            --title "Version $version" --notes "See [VERSIONS.md](https://github.com/$GITHUB_REPOSITORY/blob/main/VERSIONS.md) for what changed."

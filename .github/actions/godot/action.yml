@@ -1,0 +1,45 @@
+name: Set up Godot
+description: Installs the Godot version from engines.json, and its export templates when asked.
+inputs:
+  templates:
+    description: Whether to install the export templates too
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - id: version
+      shell: bash
+      run: echo "version=$(jq -r '.[] | select(.id == "godot").version' engines.json)" >> "$GITHUB_OUTPUT"
+    - id: cache
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/godot
+          ~/.local/share/godot/export_templates
+        key: godot-${{ steps.version.outputs.version }}-templates-${{ inputs.templates }}
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        VERSION: ${{ steps.version.outputs.version }}
+        TEMPLATES: ${{ inputs.templates }}
+      run: |
+        source="https://github.com/godotengine/godot/releases/download/$VERSION-stable"
+        download() {
+          curl --fail --silent --show-error --location --remote-name "$source/$1"
+          grep " $1\$" SHA512-SUMS.txt | sha512sum --check
+        }
+        mkdir -p ~/godot && cd "$RUNNER_TEMP"
+        curl --fail --silent --show-error --location --remote-name "$source/SHA512-SUMS.txt"
+        download "Godot_v$VERSION-stable_linux.x86_64.zip"
+        unzip -q "Godot_v$VERSION-stable_linux.x86_64.zip"
+        mv "Godot_v$VERSION-stable_linux.x86_64" ~/godot/godot
+        if [ "$TEMPLATES" = true ]; then
+          download "Godot_v$VERSION-stable_export_templates.tpz"
+          folder=~/.local/share/godot/export_templates/$VERSION.stable
+          mkdir -p "$folder"
+          unzip -q -j "Godot_v$VERSION-stable_export_templates.tpz" \
+            templates/version.txt 'templates/web_nothreads_*' 'templates/windows_*_x86_64*' -d "$folder"
+          rm "Godot_v$VERSION-stable_export_templates.tpz"
+        fi
+    - shell: bash
+      run: echo "$HOME/godot" >> "$GITHUB_PATH"
