@@ -2,35 +2,32 @@ name: Unreal build
 on:
   push:
     branches: [unreal]
-    paths: [.github/workflows/unreal-build.yml]
+    paths: [.github/workflows/unreal-build.yml, engines/unreal/**]
 permissions:
-  contents: read
-  packages: read
+  contents: write
+concurrency:
+  group: unreal-build
+  cancel-in-progress: true
 jobs:
-  probe:
+  build:
     runs-on: ubuntu-latest
-    env:
-      TOKEN: ${{ secrets.EPIC_GHCR_TOKEN }}
-      OWNER: ${{ github.repository_owner }}
+    timeout-minutes: 90
     steps:
+      - uses: actions/checkout@v4
+      - run: bash .github/actions/unreal/install.sh
+        env:
+          TOKEN: ${{ secrets.EPIC_GHCR_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+          VERSION: "5.9"
       - run: |
-          test -n "$TOKEN" || { echo "RESULT the secret is missing"; exit 1; }
-          bearer=$(curl -s -u "$OWNER:$TOKEN" "https://ghcr.io/token?service=ghcr.io&scope=repository:epicgames/unreal-engine:pull" | jq -r '.token // empty')
-          test -n "$bearer" || { echo "RESULT no access to the images"; exit 1; }
-          echo "::add-mask::$bearer"
-          url="https://ghcr.io/v2/epicgames/unreal-engine/tags/list?n=1000"
-          curl -s -H "Authorization: Bearer $bearer" "$url" > tags.json
-          jq -c '.errors // empty' tags.json
-          echo "RESULT tags: $(jq -r '.tags[]?' tags.json | grep -E '5\.(8|9)' | tr '\n' ' ')"
-          for tag in $(jq -r '.tags[]?' tags.json | grep -E 'dev(-slim)?-5\.9'); do
-            accept="application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json"
-            manifest=$(curl -s -H "Authorization: Bearer $bearer" -H "Accept: $accept" "https://ghcr.io/v2/epicgames/unreal-engine/manifests/$tag")
-            digest=$(jq -r '.manifests[0].digest // empty' <<< "$manifest")
-            [ -z "$digest" ] || manifest=$(curl -s -H "Authorization: Bearer $bearer" -H "Accept: $accept" "https://ghcr.io/v2/epicgames/unreal-engine/manifests/$digest")
-            echo "RESULT $tag: $(jq '[.layers[].size] | add / 1e9' <<< "$manifest") GB compressed, $(jq '.layers | length' <<< "$manifest") layers, largest $(jq '[.layers[].size] | max / 1e9' <<< "$manifest")"
-          done
+          free -g; swapon --show; which podman
+          sudo ls $HOME/unreal/home/ue4/UnrealEngine/Engine/Binaries
+          sudo du -xh --max-depth=3 $HOME/unreal/home/ue4/UnrealEngine/Engine 2>/dev/null | sort -rh | head -40
       - run: |
-          echo "RESULT before"; df -h / /mnt | sed 's/^/RESULT /'; nproc; free -g | sed -n 2p
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost /usr/share/swift /usr/local/.ghcup /opt/microsoft /opt/google /usr/lib/jvm /opt/az /usr/share/miniconda
-          sudo docker system prune -af >/dev/null; sudo swapoff -a; sudo rm -f /mnt/swapfile /swapfile
-          echo "RESULT after"; df -h / /mnt | sed 's/^/RESULT /'
+          sudo chown -R 1000:1000 engines/unreal; sudo chmod -R a+rwX engines/unreal
+          cat > /tmp/ue.sh <<'S'
+          sudo podman run --rm --network host --user ue4 -e HOME=/home/ue4 -v "$GITHUB_WORKSPACE/engines/unreal:/project" -v /tmp/out:/out --workdir /home/ue4/UnrealEngine --rootfs "$HOME/unreal" "$@"
+          S
+          mkdir -p /tmp/out; chmod 777 /tmp/out
+          bash /tmp/ue.sh Engine/Build/BatchFiles/Linux/Build.sh GameEngineArena Linux Development -Project=/project/GameEngineArena.uproject -NoHotReload 2>&1 | tee /tmp/build.log | tail -5
+          grep -E "error|Error|warning" /tmp/build.log | sort -u | head -80; tail -40 /tmp/build.log
