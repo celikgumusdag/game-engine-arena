@@ -22,16 +22,16 @@
   <a href="https://www.renpy.org"><img src="docs/badges/renpy.svg" alt="Ren'Py version"></a>
 </p>
 
-> **Status:** the Unreal Engine, Godot, GameMaker and Ren'Py versions are playable. Unity is written and waits on its own branch for a license. The measurements come last. See the [roadmap](#roadmap).
+> **Status:** all five versions are playable. The measurements come next. See the [roadmap](#roadmap).
 
 ## Screenshots
 
 The games look the same on purpose. The name above each picture says which engine made it.
 
-| Unreal Engine | Godot | GameMaker | Ren'Py |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/unreal-menu.jpg" alt="Menu in Unreal Engine 5.9" width="205"> | <img src="docs/screenshots/godot-menu.jpg" alt="Menu in Godot 4.8" width="205"> | <img src="docs/screenshots/gamemaker-menu.jpg" alt="Menu in GameMaker 2026.0 LTS" width="205"> | <img src="docs/screenshots/renpy-menu.jpg" alt="Menu in Ren'Py 8.6.2" width="205"> |
-| <img src="docs/screenshots/unreal-game.jpg" alt="Finished game in Unreal Engine 5.9" width="205"> | <img src="docs/screenshots/godot-game.jpg" alt="Finished game in Godot 4.8" width="205"> | <img src="docs/screenshots/gamemaker-game.jpg" alt="Finished game in GameMaker 2026.0 LTS" width="205"> | <img src="docs/screenshots/renpy-game.jpg" alt="Finished game in Ren'Py 8.6.2" width="205"> |
+| Unity | Unreal Engine | Godot | GameMaker | Ren'Py |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/unity-menu.jpg" alt="Menu in Unity 6.7 LTS" width="165"> | <img src="docs/screenshots/unreal-menu.jpg" alt="Menu in Unreal Engine 5.9" width="165"> | <img src="docs/screenshots/godot-menu.jpg" alt="Menu in Godot 4.8" width="165"> | <img src="docs/screenshots/gamemaker-menu.jpg" alt="Menu in GameMaker 2026.0 LTS" width="165"> | <img src="docs/screenshots/renpy-menu.jpg" alt="Menu in Ren'Py 8.6.2" width="165"> |
+| <img src="docs/screenshots/unity-game.jpg" alt="Finished game in Unity 6.7 LTS" width="165"> | <img src="docs/screenshots/unreal-game.jpg" alt="Finished game in Unreal Engine 5.9" width="165"> | <img src="docs/screenshots/godot-game.jpg" alt="Finished game in Godot 4.8" width="165"> | <img src="docs/screenshots/gamemaker-game.jpg" alt="Finished game in GameMaker 2026.0 LTS" width="165"> | <img src="docs/screenshots/renpy-game.jpg" alt="Finished game in Ren'Py 8.6.2" width="165"> |
 
 <p align="center">
   <img src="docs/screenshots/stress.jpg" alt="Stress test in Godot 4.8, with many moving X and O marks" width="560">
@@ -141,10 +141,8 @@ Notes from making each version. They are first impressions of one small project,
 | **Godot** | No account or license. Building and testing work from the command line, for Windows and browsers alike. | A fixed list with typed inner lists was read wrongly without an error. Only our tests noticed. |
 | **GameMaker** | The code is short and direct. Its command line builds the browser version and runs the tests without an account. | A Windows package needs an account. Common names such as `score` are already taken by the engine. |
 | **Ren'Py** | The rules are plain Python and can be tested without the engine. Menus take only a few lines. | It is made for stories: moving marks and the winning line needed code of their own. A button that returns a value closes the screen. |
-| **Unity** | The code is ordinary C#, which also feels familiar if you know Java. | A license file is needed before anything can be built automatically, and only Unity Hub on a computer makes it. |
-| **Unreal Engine** | The rules are standard C++ and can be tested without the engine. The whole game compiled the first time. | The engine is a 25 GB download even in Epic's smallest Linux image, and packaging this tiny game took over 7 minutes. It needs about three times the code of the others. Plain 2D colors come out wrong until exposure and tone mapping are off. |
-
-Unity is not finished, so its notes will grow.
+| **Unity** | The code is ordinary C#, which also feels familiar if you know Java. It ran correctly the first time on Linux, in browsers and at phone size. | Every build needs an account and a license, even a free one. The commands that get it without Unity Hub are not documented by Unity. |
+| **Unreal Engine** | The rules are standard C++ and can be tested without the engine. The whole game compiled the first time. | The engine is a 25 GB download even in Epic's smallest Linux image, and packaging this tiny game took over 7 minutes. It needs about three times the code of Godot, GameMaker and Ren'Py. Plain 2D colors come out wrong until exposure and tone mapping are off. |
 
 ## The game
 
@@ -184,7 +182,7 @@ All timed results come from the same Windows PC. There is no overall winner: eac
 
 | Engine | Stress score | Package size | Startup | Memory | Build time | Lines of code |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Unity | – | – | – | – | – | – |
+| Unity | – | – | – | – | – | 654 |
 | Unreal Engine | – | – | – | – | – | 1,103 |
 | Godot | – | – | – | – | – | 355 |
 | GameMaker | – | – | – | – | – | 362 |
@@ -203,7 +201,7 @@ The engines that need the least setup come first. Each step ends with something 
 | **0.3** | **Ren'Py** version | Done |
 | **0.4** | **GameMaker** version | Done |
 | **0.5** | **Unreal Engine** version | Done |
-| **0.6** | **Unity** version | Written, not run yet ([branch](https://github.com/celikgumusdag/game-engine-arena/tree/unity)) |
+| **0.6** | **Unity** version | Done |
 | **1.0** | All five engines measured on the same PC, and the guide completed with the results | Planned |
 
 [VERSIONS.md](VERSIONS.md) lists what each version changed.
@@ -266,6 +264,38 @@ Open `engines/unreal/GameEngineArena.uproject`, or follow [its own page](engines
 | `g++ -std=c++20 -O2 -o engines/unreal/Tests/run engines/unreal/Tests/run.cpp` | Compiles the tests |
 | `engines/unreal/Tests/run shared/rules-cases.json` | Runs them |
 
+### Unity
+
+Open `engines/unity` in Unity 6000.7.1f1 and press Play. [Its own page](engines/unity/README.md) has more. The rules can be tested without Unity:
+
+| Command | What it does |
+| :--- | :--- |
+| `dotnet run --project engines/unity/Tests~/Logic -- shared/rules-cases.json` | Runs the tests |
+
+### Building Unity and Unreal Engine on GitHub
+
+These two engines need an account. The workflows read it from repository secrets, so nobody has to install an editor of many gigabytes. No secret is stored in this repository: in your own copy, you add your own under **Settings > Secrets and variables > Actions**.
+
+| Secret | Used by | How to get it |
+| :--- | :--- | :--- |
+| `UNITY_EMAIL` | **Unity** | The e-mail address of your Unity account |
+| `UNITY_PASSWORD` | **Unity** | The password of that account. An account that signs in with Apple or Google needs a password too, and two-step sign-in must be off. A separate account for this is safest |
+| `EPIC_GHCR_TOKEN` | **Unreal build** | Link your GitHub account to Epic Games at [unrealengine.com](https://www.unrealengine.com/account/connections) and accept the invitation to the EpicGames organization. Then make a [classic token](https://github.com/settings/tokens/new?scopes=read:packages&description=Unreal%20image) with only `read:packages` |
+
+Then open **Actions**, choose the workflow and press **Run workflow**. Unity takes about 20 minutes and Unreal Engine about 25. The Unity build gets a free Personal license for as long as it runs, so its [terms](https://unity.com/legal) apply to you.
+
+**The same Unity build on your own computer** needs only Docker. Put the two values in your shell, never in a file of this project:
+
+```bash
+read -r  -p "Unity e-mail: "  UNITY_EMAIL
+read -rs -p "Unity password: " UNITY_PASSWORD
+export UNITY_EMAIL UNITY_PASSWORD
+docker run --rm --shm-size=2g --env UNITY_EMAIL --env UNITY_PASSWORD --volume "$PWD:/repo" \
+  unityci/editor:ubuntu-6000.7.1f1-webgl-4 bash /repo/.github/actions/unity/build.sh WebGL:Web
+```
+
+For Windows and Linux programs, use the image `ubuntu-6000.7.1f1-windows-mono-4` with `StandaloneWindows64:Windows StandaloneLinux64:Linux`. The result is in `build/unity/`.
+
 ### Measuring
 
 On a Windows PC, with nothing else running:
@@ -318,7 +348,7 @@ engines/
 ├── renpy/     # game/logic/ has the rules, game/screens.rpy shows them
 ├── gamemaker/ # scripts/ has the rules, objects/ show them
 ├── unreal/    # Source/GameEngineArena/Logic/ has the rules, the rest shows them
-└── unity/     # 0.6
+└── unity/     # Assets/Scripts/Logic/ has the rules, Assets/Scripts/App/ shows them
 ```
 
 The full reasoning is in the [design](docs/design.md), and the steps to the first engine are in the [plan for 0.2](docs/plans/0.2-godot.md).

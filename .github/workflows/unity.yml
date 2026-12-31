@@ -1,0 +1,66 @@
+name: Unity
+
+# Tests the rules and checks the scripts without Unity. Building needs the secrets UNITY_EMAIL
+# and UNITY_PASSWORD: a Unity account without two-step sign-in, which gets a free Personal license.
+on:
+  push:
+    branches: [main]
+    paths: [engines/unity/**, shared/**, .github/workflows/unity.yml, .github/actions/unity/**]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# The license is for one machine at a time.
+concurrency:
+  group: unity
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet run --project engines/unity/Tests~/Logic -- shared/rules-cases.json
+      - run: dotnet build engines/unity/Tests~/Compile
+
+  # Takes about 20 minutes, so it only runs by hand.
+  build:
+    if: github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - { module: windows-mono, methods: 'StandaloneLinux64:Linux StandaloneWindows64:Windows' }
+          - { module: webgl, methods: 'WebGL:Web' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Unity
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          version=$(sed -n 's/^m_EditorVersion: //p' engines/unity/ProjectSettings/ProjectVersion.txt)
+          for revision in 4 3; do
+            image=unityci/editor:ubuntu-$version-${{ matrix.module }}-$revision
+            if docker pull -q "$image"; then echo "IMAGE=$image" >> "$GITHUB_ENV"; exit 0; fi
+          done
+          exit 1
+      - name: Build
+        run: |
+          docker run --rm --shm-size=2g --env UNITY_EMAIL --env UNITY_PASSWORD --volume "$PWD:/repo" "$IMAGE" \
+            bash /repo/.github/actions/unity/build.sh ${{ matrix.methods }}
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      - run: du -sh build/unity/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unity-${{ matrix.module }}
+          path: build/unity
+          if-no-files-found: error
+          retention-days: 7

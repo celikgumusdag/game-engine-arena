@@ -113,7 +113,7 @@ docs/          this design
 |---|---|---|
 | Godot | GitHub Actions | Nothing |
 | Ren'Py | GitHub Actions | Nothing |
-| Unity | GitHub Actions | Unity license as a repository secret |
+| Unity | GitHub Actions | Unity account as repository secrets |
 | GameMaker | GitHub Actions, except the Windows package | GameMaker account for the Windows package |
 | Unreal | GitHub Actions for Linux, owner's PC for Windows | A GitHub token linked to Epic Games, as a repository secret |
 

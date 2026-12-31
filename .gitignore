@@ -26,3 +26,14 @@ engines/unreal/DerivedDataCache/
 engines/unreal/.vs/
 engines/unreal/*.sln
 engines/unreal/Tests/run
+engines/unity/[Ll]ibrary/
+engines/unity/[Ll]ogs/
+engines/unity/[Tt]emp/
+engines/unity/[Oo]bj/
+engines/unity/UserSettings/
+engines/unity/*.csproj
+engines/unity/*.sln*
+engines/unity/Tests~/bin/
+engines/unity/Tests~/obj/
+engines/unity/Tests~/*/bin/
+engines/unity/Tests~/*/obj/
