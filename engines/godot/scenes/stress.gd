@@ -62,6 +62,8 @@ func _add_marks() -> void:
 		_marks.append(mark)
 		%Marks.add_child(mark)
 	%Status.text = "%d marks" % _marks.size()
+	if _meter.fps:
+		%Status.text += ", %d fps" % _meter.fps.back()
 
 
 func _move(delta: float) -> void:
@@ -83,11 +85,11 @@ func _move(delta: float) -> void:
 
 func _finish_run() -> void:
 	_scores.append(_meter.score)
-	%Status.text = "Score: %d" % _meter.score
+	%Status.text = "Score: %d, %d fps at %d" % [_meter.score, _meter.fps.back(), _meter.count]
 	if not App.is_benchmark:
 		return
 	if _scores.size() < _settings.runs:
 		_start_run()
 	else:
-		App.save("stress", {engine = App.engine_version(), scores = _scores})
+		App.save("stress", {engine = App.engine_version(), scores = _scores, counts = _meter.counts, fps = _meter.fps})
 		get_tree().quit()

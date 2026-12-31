@@ -14,6 +14,8 @@ public static class Bench
     {
         public string engine;
         public int[] scores;
+        public int[] counts;
+        public int[] fps;
     }
 
     static readonly string Mode = Environment.GetEnvironmentVariable("ARENA_MODE");
@@ -31,11 +33,12 @@ public static class Bench
         }
     }
 
-    public static void Save(string name, int[] scores = null)
+    public static void Save(string name, int[] scores = null, StressMeter lastRun = null)
     {
+        var result = new Result { engine = EngineVersion, scores = scores, counts = lastRun?.Counts.ToArray(), fps = lastRun?.Fps.ToArray() };
         // Written under another name first, so that nobody reads half a file.
         var path = Path.Combine(Environment.GetEnvironmentVariable("ARENA_OUTPUT"), name + ".json");
-        File.WriteAllText(path + ".tmp", JsonUtility.ToJson(new Result { engine = EngineVersion, scores = scores }));
+        File.WriteAllText(path + ".tmp", JsonUtility.ToJson(result));
         File.Delete(path);
         File.Move(path + ".tmp", path);
     }

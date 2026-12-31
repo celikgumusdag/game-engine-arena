@@ -13,6 +13,12 @@ namespace
 		return FPlatformMisc::GetEnvironmentVariable(TEXT("ARENA_MODE"));
 	}
 
+	template <typename ListType>
+	FString ToJson(const ListType& Numbers)
+	{
+		return TEXT("[") + FString::JoinBy(Numbers, TEXT(","), [](int32 Number) { return FString::FromInt(Number); }) + TEXT("]");
+	}
+
 	void SaveFile(const TCHAR* Name, const FString& Json)
 	{
 		// Written under another name first, so that nobody reads half a file.
@@ -43,8 +49,8 @@ void Bench::SaveReady()
 	SaveFile(TEXT("ready.json"), FString::Printf(TEXT("{\"engine\":\"%s\"}"), *EngineVersion()));
 }
 
-void Bench::SaveStress(const TArray<int32>& Scores)
+void Bench::SaveStress(const TArray<int32>& Scores, const Arena::FStressMeter& LastRun)
 {
-	const FString List = FString::JoinBy(Scores, TEXT(","), [](int32 Score) { return FString::FromInt(Score); });
-	SaveFile(TEXT("stress.json"), FString::Printf(TEXT("{\"engine\":\"%s\",\"scores\":[%s]}"), *EngineVersion(), *List));
+	SaveFile(TEXT("stress.json"), FString::Printf(TEXT("{\"engine\":\"%s\",\"scores\":%s,\"counts\":%s,\"fps\":%s}"),
+		*EngineVersion(), *ToJson(Scores), *ToJson(LastRun.GetCounts()), *ToJson(LastRun.GetFps())));
 }

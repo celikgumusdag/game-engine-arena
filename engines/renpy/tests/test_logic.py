@@ -81,6 +81,7 @@ class Stress(unittest.TestCase):
         self.assertEqual((meter.count, meter.score), (157, 125))
         feed(meter, 25)
         self.assertEqual((meter.done, meter.score), (True, 125))
+        self.assertEqual((meter.counts, meter.fps[-1]), ([100, 125, 157], 40))
 
     def test_limit(self):
         meter = StressMeter(SETTINGS)

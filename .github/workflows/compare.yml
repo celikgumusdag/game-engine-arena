@@ -1,0 +1,66 @@
+name: Compare
+
+# Runs the stress test of all five engines on one machine and makes their pictures. This machine has
+# no graphics card, so the processor draws everything: see "Trial run" in the README.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unity:
+    uses: ./.github/workflows/unity.yml
+    secrets: inherit
+  unreal:
+    uses: ./.github/workflows/unreal-build.yml
+    secrets: inherit
+
+  compare:
+    needs: [unity, unreal]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: ./.github/actions/godot
+        with:
+          templates: true
+      - uses: ./.github/actions/renpy
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: unity-windows-mono
+          path: build/unity
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/out
+          key: unreal-package-${{ hashFiles('engines/unreal/Source/**', 'engines/unreal/Config/**', 'engines/unreal/Content/**', 'engines/unreal/*.uproject') }}-shipping
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb openbox xdotool imagemagick mesa-vulkan-drivers libgl1-mesa-dri libopenal1 libglu1-mesa libxxf86vm1 > /dev/null
+      - name: Godot
+        run: mkdir -p build/godot/linux && godot --headless --path engines/godot --export-release Linux
+      - name: GameMaker
+        working-directory: engines/gamemaker
+        run: |
+          npx --yes @gamemaker/gm-cli@2.4.1 package --target linux -o "$RUNNER_TEMP/gamemaker.zip" game-engine-arena.yyp
+          mkdir -p ../../build/gamemaker
+          unzip -q "$RUNNER_TEMP/gamemaker.zip" -d ../../build/gamemaker/linux
+      # GameMaker still asks for OpenSSL 1.0, which Ubuntu no longer has. Only this game gets it.
+      - name: Old library for GameMaker
+        run: |
+          echo 'deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] http://archive.ubuntu.com/ubuntu bionic-updates main' | sudo tee /etc/apt/sources.list.d/bionic.list
+          sudo apt-get update -qq
+          (cd "$RUNNER_TEMP" && apt-get download -qq libssl1.0.0)
+          sudo rm /etc/apt/sources.list.d/bionic.list
+          dpkg-deb --extract "$RUNNER_TEMP"/libssl1.0.0_*.deb build/gamemaker/old
+          LD_LIBRARY_PATH=$PWD/build/gamemaker/old/usr/lib/x86_64-linux-gnu ldd build/gamemaker/linux/game_engine_arena | grep 'not found' || true
+      - name: Play
+        run: bash bench/compare.sh
+      - if: always()
+        run: |
+          mkdir -p /tmp/shots && cd /tmp/shots && git init -q && git checkout -q -b try-shots && git add -A
+          git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -q --allow-empty -m shots
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" try-shots

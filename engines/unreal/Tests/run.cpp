@@ -115,6 +115,7 @@ int main(int, char** Arguments)
 	Check(Meter.GetCount() == 157 && Meter.GetScore() == 125, true, "Growth is rounded up");
 	Feed(Meter, 25);
 	Check(Meter.IsDone() && Meter.GetScore() == 125, true, "The last passed step is the score");
+	Check(Meter.GetCounts().back() == 157 && Meter.GetFps().back() == 40, true, "Frames per second of a step");
 	FStressMeter Slow(Settings);
 	Feed(Slow, 20);
 	Check(Slow.IsDone() && Slow.GetScore() == 0, true, "A failed first step scores 0");

@@ -26,6 +26,9 @@ namespace Arena
 		int GetScore() const { return Score; }
 		bool IsDone() const { return bDone; }
 		double GetElapsed() const { return Elapsed; }
+		/// The number of marks of every finished step, and the frames per second it reached.
+		const std::vector<int>& GetCounts() const { return Counts; }
+		const std::vector<int>& GetFps() const { return Fps; }
 
 		void AddFrame(double Milliseconds)
 		{
@@ -46,6 +49,8 @@ namespace Arena
 			}
 			std::sort(Frames.begin(), Frames.end());
 			const double SlowestAllowed = Frames[static_cast<std::size_t>(std::ceil(Frames.size() * 0.95)) - 1];
+			Counts.push_back(Count);
+			Fps.push_back(static_cast<int>(std::lround(Frames.size() * 1000 / Elapsed)));
 			Frames.clear();
 			Elapsed = 0;
 			if (SlowestAllowed >= Settings.Limit)
@@ -66,5 +71,7 @@ namespace Arena
 		bool bDone = false;
 		double Elapsed = 0;
 		std::vector<double> Frames;
+		std::vector<int> Counts;
+		std::vector<int> Fps;
 	};
 }

@@ -5,6 +5,9 @@ function StressMeter(_settings) constructor {
 	passed = 0;
 	done = false;
 	elapsed = 0;
+	/// The number of marks of every finished step, and the frames per second it reached.
+	counts = [];
+	fps_steps = [];
 	growth = _settings.growth;
 	/// Milliseconds left in which the scene may still be loading.
 	warmup = _settings.warmup;
@@ -23,6 +26,8 @@ function StressMeter(_settings) constructor {
 		if (elapsed < step) return;
 		array_sort(frames, true);
 		var _slowest_allowed = frames[ceil(array_length(frames) * 0.95) - 1];
+		array_push(counts, count);
+		array_push(fps_steps, round(array_length(frames) * 1000 / elapsed));
 		frames = [];
 		elapsed = 0;
 		if (_slowest_allowed >= limit) {

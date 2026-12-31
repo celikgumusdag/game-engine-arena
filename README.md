@@ -22,20 +22,35 @@
   <a href="https://www.renpy.org"><img src="docs/badges/renpy.svg" alt="Ren'Py version"></a>
 </p>
 
-> **Status:** all five versions are playable. The measurements come next. See the [roadmap](#roadmap).
+> **Status:** all five versions are playable, and a first [trial run](#trial-run-without-a-graphics-card) compares their speed without a graphics card. The final measurements come next. See the [roadmap](#roadmap).
 
 ## Screenshots
 
 The games look the same on purpose. The name above each picture says which engine made it.
 
-| Unity | Unreal Engine | Godot | GameMaker | Ren'Py |
-| :---: | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/unity-menu.jpg" alt="Menu in Unity 6.7 LTS" width="165"> | <img src="docs/screenshots/unreal-menu.jpg" alt="Menu in Unreal Engine 5.9" width="165"> | <img src="docs/screenshots/godot-menu.jpg" alt="Menu in Godot 4.8" width="165"> | <img src="docs/screenshots/gamemaker-menu.jpg" alt="Menu in GameMaker 2026.0 LTS" width="165"> | <img src="docs/screenshots/renpy-menu.jpg" alt="Menu in Ren'Py 8.6.2" width="165"> |
-| <img src="docs/screenshots/unity-game.jpg" alt="Finished game in Unity 6.7 LTS" width="165"> | <img src="docs/screenshots/unreal-game.jpg" alt="Finished game in Unreal Engine 5.9" width="165"> | <img src="docs/screenshots/godot-game.jpg" alt="Finished game in Godot 4.8" width="165"> | <img src="docs/screenshots/gamemaker-game.jpg" alt="Finished game in GameMaker 2026.0 LTS" width="165"> | <img src="docs/screenshots/renpy-game.jpg" alt="Finished game in Ren'Py 8.6.2" width="165"> |
+<p align="center"><img src="docs/screenshots/unity.jpg" alt="Menu and finished game in Unity 6.7 LTS" width="640"></p>
 
-<p align="center">
-  <img src="docs/screenshots/stress.jpg" alt="Stress test in Godot 4.8, with many moving X and O marks" width="560">
-</p>
+<p align="center"><img src="docs/screenshots/unreal.jpg" alt="Menu and finished game in Unreal Engine 5.9" width="640"></p>
+
+<p align="center"><img src="docs/screenshots/godot.jpg" alt="Menu and finished game in Godot 4.8" width="640"></p>
+
+<p align="center"><img src="docs/screenshots/gamemaker.jpg" alt="Menu and finished game in GameMaker 2026.0 LTS" width="640"></p>
+
+<p align="center"><img src="docs/screenshots/renpy.jpg" alt="Menu and finished game in Ren'Py 8.6.2" width="640"></p>
+
+### Stress test
+
+The same test in every engine, with the number of marks and the frames per second (fps) of the last finished step. These pictures come from short separate runs without a graphics card. The [trial run](#trial-run-without-a-graphics-card) has the numbers to compare.
+
+<p align="center"><img src="docs/screenshots/unity-stress.jpg" alt="Stress test in Unity 6.7 LTS" width="640"></p>
+
+<p align="center"><img src="docs/screenshots/unreal-stress.jpg" alt="Stress test in Unreal Engine 5.9" width="640"></p>
+
+<p align="center"><img src="docs/screenshots/godot-stress.jpg" alt="Stress test in Godot 4.8" width="640"></p>
+
+<p align="center"><img src="docs/screenshots/gamemaker-stress.jpg" alt="Stress test in GameMaker 2026.0 LTS" width="640"></p>
+
+<p align="center"><img src="docs/screenshots/renpy-stress.jpg" alt="Stress test in Ren'Py 8.6.2" width="640"></p>
 
 ## What this project is for
 
@@ -139,10 +154,10 @@ Notes from making each version. They are first impressions of one small project,
 | Engine | Went well | Watch out |
 | :--- | :--- | :--- |
 | **Godot** | No account or license. Building and testing work from the command line, for Windows and browsers alike. | A fixed list with typed inner lists was read wrongly without an error. Only our tests noticed. |
-| **GameMaker** | The code is short and direct. Its command line builds the browser version and runs the tests without an account. | A Windows package needs an account. Common names such as `score` are already taken by the engine. |
+| **GameMaker** | The code is short and direct. Its command line builds the browser version and runs the tests without an account. | A Windows package needs an account. A Linux package does not, but it still needs OpenSSL 1.0, which current systems no longer have. Common names such as `score` are already taken by the engine. |
 | **Ren'Py** | The rules are plain Python and can be tested without the engine. Menus take only a few lines. | It is made for stories: moving marks and the winning line needed code of their own. A button that returns a value closes the screen. |
 | **Unity** | The code is ordinary C#, which also feels familiar if you know Java. It ran correctly the first time on Linux, in browsers and at phone size. | Every build needs an account and a license, even a free one. The commands that get it without Unity Hub are not documented by Unity. |
-| **Unreal Engine** | The rules are standard C++ and can be tested without the engine. The whole game compiled the first time. | The engine is a 25 GB download even in Epic's smallest Linux image, and packaging this tiny game took over 7 minutes. It needs about three times the code of Godot, GameMaker and Ren'Py. Plain 2D colors come out wrong until exposure and tone mapping are off. |
+| **Unreal Engine** | The rules are standard C++ and can be tested without the engine. The whole game compiled the first time. | The engine is a 25 GB download even in Epic's smallest Linux image, and packaging this tiny game took over 7 minutes. It needs about three times the code of Godot, GameMaker and Ren'Py. Plain 2D colors come out wrong until exposure and tone mapping are off, and the switches that worked while testing were ignored in the release build. |
 
 ## The game
 
@@ -182,13 +197,34 @@ All timed results come from the same Windows PC. There is no overall winner: eac
 
 | Engine | Stress score | Package size | Startup | Memory | Build time | Lines of code |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Unity | – | – | – | – | – | 654 |
-| Unreal Engine | – | – | – | – | – | 1,103 |
-| Godot | – | – | – | – | – | 355 |
-| GameMaker | – | – | – | – | – | 362 |
-| Ren'Py | – | – | – | – | – | 375 |
+| Unity | – | – | – | – | – | 662 |
+| Unreal Engine | – | – | – | – | – | 1,133 |
+| Godot | – | – | – | – | – | 361 |
+| GameMaker | – | – | – | – | – | 371 |
+| Ren'Py | – | – | – | – | – | 383 |
 
-*Only the lines of code are counted so far. The other numbers follow when all engines have run on the same Windows PC.*
+*Only the lines of code are final so far. The other numbers follow when all engines have run on the same Windows PC.*
+
+### Trial run without a graphics card
+
+All five games ran one after another on the same GitHub machine on 31 December 2026: Linux, 2 processor cores and **no graphics card**, so the processor also drew the picture.
+
+| Engine | Stress score | fps with 100 marks | fps with 247 marks | Where the last run stopped |
+| :--- | :---: | :---: | :---: | :--- |
+| Unity | 247 | 60 | 58 | 49 fps with 309 marks |
+| Unreal Engine | 0 | 5 | – | 5 fps with 100 marks |
+| Godot | 247 | 60 | 60 | 56 fps with 309 marks |
+| GameMaker | 484 | 60 | 60 | 51 fps with 605 marks |
+| Ren'Py | 0 | 42 | – | 42 fps with 100 marks |
+
+How to read this:
+
+- **The limit is 60 fps**, so 60 means "no trouble yet". The score is the median of 5 runs; the fps come from the last run.
+- **A score of 0 means that 100 marks were already too many** for this machine. Look at the fps instead.
+- **It says little about a normal PC.** With a graphics card the numbers should be much higher, and the order can change. Unreal Engine loses the most here: it is built around a graphics card and prepares every frame as if it were a 3D world.
+- **The machine is shared**, so results differ between runs. In our tries Unity scored 157 to 247 and Godot 197 to 247. A difference of one step means nothing.
+
+Every step of every engine is in [`results/trial/`](results/trial). To repeat it, run the workflow **Compare** on the Actions page.
 
 ## Roadmap
 
@@ -202,6 +238,7 @@ The engines that need the least setup come first. Each step ends with something 
 | **0.4** | **GameMaker** version | Done |
 | **0.5** | **Unreal Engine** version | Done |
 | **0.6** | **Unity** version | Done |
+| **0.7** | Frames per second in every stress test, and a trial run of all five engines on one machine | Done |
 | **1.0** | All five engines measured on the same PC, and the guide completed with the results | Planned |
 
 [VERSIONS.md](VERSIONS.md) lists what each version changed.

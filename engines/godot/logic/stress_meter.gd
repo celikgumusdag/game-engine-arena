@@ -7,6 +7,9 @@ var score := 0
 var done := false
 ## Milliseconds since the current step began.
 var elapsed := 0.0
+## The number of marks of every finished step, and the frames per second it reached.
+var counts: Array[int] = []
+var fps: Array[int] = []
 
 var _growth: float
 ## Milliseconds left in which the scene may still be loading.
@@ -36,6 +39,8 @@ func add_frame(ms: float) -> void:
 		return
 	_frames.sort()
 	var slowest_allowed := _frames[ceili(_frames.size() * 0.95) - 1]
+	counts.append(count)
+	fps.append(roundi(_frames.size() * 1000.0 / elapsed))
 	_frames.clear()
 	elapsed = 0.0
 	if slowest_allowed >= _limit:

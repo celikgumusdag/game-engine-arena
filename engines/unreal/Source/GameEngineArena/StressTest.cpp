@@ -100,13 +100,27 @@ void AStressTest::BeginPlay()
 	// Tied to the shape of the window. Otherwise the width would follow from the height.
 	View->SetAspectRatio(static_cast<float>(Edge.X / Edge.Y));
 	View->SetConstraintAspectRatio(true);
+	// The colors go to the screen as they are. The engine's show flags would do this too, but a release
+	// build ignores them.
+	FPostProcessSettings& Picture = View->PostProcessSettings;
+	Picture.bOverride_AutoExposureMethod = true;
+	Picture.AutoExposureMethod = AEM_Manual;
+	Picture.bOverride_AutoExposureApplyPhysicalCameraExposure = true;
+	Picture.AutoExposureApplyPhysicalCameraExposure = false;
+	Picture.bOverride_AutoExposureBias = true;
+	Picture.AutoExposureBias = 0;
+	Picture.bOverride_VignetteIntensity = true;
+	Picture.VignetteIntensity = 0;
+	Picture.bOverride_ToneCurveAmount = true;
+	Picture.ToneCurveAmount = 0;
+	Picture.bOverride_ExpandGamut = true;
+	Picture.ExpandGamut = 0;
+	Picture.bOverride_BlueCorrection = true;
+	Picture.BlueCorrection = 0;
 	if (APlayerController* Player = GetWorld()->GetFirstPlayerController())
 	{
 		Player->SetViewTarget(Camera);
 	}
-	// The colors go to the screen as they are.
-	GEngine->GameViewport->EngineShowFlags.SetTonemapper(false);
-	GEngine->GameViewport->EngineShowFlags.SetEyeAdaptation(false);
 	AddBackground();
 	StartRun();
 }
@@ -203,7 +217,7 @@ void AStressTest::Tick(float Seconds)
 		StartRun();
 		return;
 	}
-	Bench::SaveStress(Scores);
+	Bench::SaveStress(Scores, *Meter);
 	FPlatformMisc::RequestExit(false);
 }
 
@@ -213,7 +227,12 @@ FText AStressTest::GetStatus() const
 	{
 		return FText::GetEmpty();
 	}
+	if (Meter->GetFps().empty())
+	{
+		return FText::FromString(FString::Printf(TEXT("%d marks"), Marks.Num()));
+	}
+	const int32 Fps = Meter->GetFps().back();
 	return FText::FromString(Meter->IsDone()
-		? FString::Printf(TEXT("Score: %d"), Meter->GetScore())
-		: FString::Printf(TEXT("%d marks"), Marks.Num()));
+		? FString::Printf(TEXT("Score: %d, %d fps at %d"), Meter->GetScore(), Fps, Meter->GetCount())
+		: FString::Printf(TEXT("%d marks, %d fps"), Marks.Num(), Fps));
 }

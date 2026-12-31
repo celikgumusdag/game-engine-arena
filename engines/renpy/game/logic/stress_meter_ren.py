@@ -19,6 +19,9 @@ class StressMeter(object):
         self.done = False
         self.elapsed = 0.0
         self.frames = []
+        # The number of marks of every finished step, and the frames per second it reached.
+        self.counts = []
+        self.fps = []
 
     def add_frame(self, ms):
         if self.done:
@@ -32,6 +35,8 @@ class StressMeter(object):
             return
         frames = sorted(self.frames)
         slowest_allowed = frames[math.ceil(len(frames) * 0.95) - 1]
+        self.counts.append(self.count)
+        self.fps.append(round(len(frames) * 1000 / self.elapsed))
         self.frames = []
         self.elapsed = 0.0
         if slowest_allowed >= self.limit:

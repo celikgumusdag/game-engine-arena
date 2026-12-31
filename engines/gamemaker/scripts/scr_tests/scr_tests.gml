@@ -84,6 +84,7 @@ function test_stress() {
 	check([_meter.count, _meter.passed], [157, 125], "Growth is rounded up");
 	_feed(_meter, 25);
 	check([_meter.done, _meter.passed], [true, 125], "The last passed step is the score");
+	check([_meter.counts[2], _meter.fps_steps[2]], [157, 40], "Frames per second of a step");
 	_meter = new StressMeter(_settings);
 	_feed(_meter, 20);
 	check([_meter.done, _meter.passed], [true, 0], "A failed first step scores 0");

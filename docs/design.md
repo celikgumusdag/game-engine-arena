@@ -74,7 +74,7 @@ Ren'Py is a visual novel engine and is expected to score low. The site says so n
 | Lines of code | Hand-written source only, no comments or blank lines |
 | License | Cost and main conditions, with source link and date checked |
 
-All timed metrics come from the same Windows PC, so that they can be compared. CI machines have no reliable GPU and are used only to test and build.
+All timed metrics come from the same Windows PC, so that they can be compared. CI machines have no GPU. They test, build and make a trial run, which is shown apart from the final results.
 
 Each game writes a results file to its own user data folder. A PowerShell script starts each build, collects those files, and saves `results/<engine>.json` with engine version, date, CPU, GPU and Windows version.
 

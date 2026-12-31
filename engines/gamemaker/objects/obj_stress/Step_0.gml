@@ -15,6 +15,6 @@ if (!is_benchmark) exit;
 if (array_length(scores) < global.look.stress.runs) {
 	start_run();
 } else {
-	bench_save("stress", { scores: scores });
+	bench_save("stress", { scores: scores, counts: meter.counts, fps: meter.fps_steps });
 	game_end();
 }
