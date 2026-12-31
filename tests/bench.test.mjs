@@ -29,3 +29,13 @@ test('an engine without a result, or with one of another version, shows no numbe
   assert.deepEqual([unity.result?.engine, unity.outdated, unity.playable], ['unity', false, false]);
   assert.deepEqual([renpy.result, renpy.outdated], [null, false]);
 });
+
+test('the README shows the current lines of code', () => {
+  const readme = readFileSync('README.md', 'utf8');
+  const names = JSON.parse(readFileSync('engines.json', 'utf8'));
+  for (const [id, { source }] of Object.entries(JSON.parse(readFileSync('bench/engines.json', 'utf8')))) {
+    const { name } = names.find((engine) => engine.id === id);
+    const row = readme.split('\n').find((line) => line.startsWith(`| ${name} | `) && line.split('|').length === 9);
+    assert.ok(row?.endsWith(`| ${countEngine(source)} |`), `${name}: ${row}`);
+  }
+});

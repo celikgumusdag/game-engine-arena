@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  One small game, built five times, in the five most popular game engines.<br>
-  Same rules, same look, same tests. Then we measure what is different.
+  A practical guide to choosing a game engine.<br>
+  The same small game, built in the five most popular engines, then compared.
 </p>
 
 <p align="center">
@@ -22,26 +22,78 @@
   <a href="https://www.renpy.org"><img src="docs/badges/renpy.svg" alt="Ren'Py version"></a>
 </p>
 
-> **Status:** the Godot, GameMaker and Ren'Py versions are playable, nothing is measured yet. Unity and Unreal Engine are written but have not run yet, and wait on their own branches. See the [roadmap](#roadmap).
+> **Status:** the Godot, GameMaker and Ren'Py versions are playable. Unity and Unreal Engine are written and wait on their own branches until they run. The measurements come last. See the [roadmap](#roadmap).
 
 ## Screenshots
 
-The same game in three engines, and the stress test.
+The games look the same on purpose. The name above each picture says which engine made it.
+
+| Godot | GameMaker | Ren'Py |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/godot-menu.jpg" alt="Menu in Godot 4.8" width="270"> | <img src="docs/screenshots/gamemaker-menu.jpg" alt="Menu in GameMaker 2026.0 LTS" width="270"> | <img src="docs/screenshots/renpy-menu.jpg" alt="Menu in Ren'Py 8.6.2" width="270"> |
+| <img src="docs/screenshots/godot-game.jpg" alt="Finished game in Godot 4.8" width="270"> | <img src="docs/screenshots/gamemaker-game.jpg" alt="Finished game in GameMaker 2026.0 LTS" width="270"> | <img src="docs/screenshots/renpy-game.jpg" alt="Finished game in Ren'Py 8.6.2" width="270"> |
 
 <p align="center">
-  <img src="docs/screenshots/game.jpg" alt="Godot: X wins with a diagonal line" width="400">
-  <img src="docs/screenshots/renpy.jpg" alt="Ren'Py: the same game with the same look" width="400">
-</p>
-<p align="center">
-  <img src="docs/screenshots/gamemaker.jpg" alt="GameMaker: the same game with the same look" width="400">
-  <img src="docs/screenshots/stress.jpg" alt="Many moving X and O marks in the stress test" width="400">
+  <img src="docs/screenshots/stress.jpg" alt="Stress test in Godot 4.8, with many moving X and O marks" width="560">
 </p>
 
-## Why this project
+## What this project is for
 
-Engine comparisons usually list features or repeat opinions. This one builds the same thing in each engine and publishes the code, the measurements and how they were taken.
+**Game Engine Arena is a guide for people who are about to choose a game engine.** Choosing is hard: every engine promises the same things, most comparisons are lists of features or opinions, and you only notice what does not suit you after weeks of work.
 
-The game is Tic Tac Toe on purpose. It is small enough to finish five times and has no room for one version to be a better game than another. What remains is the engine: how much code it needs, how large and how fast the result is, and how many moving objects it can handle.
+So we do that work first. We build the same game in every engine, write down what it took, measure the results, and turn all of it into advice you can check yourself.
+
+**Who it is for**
+
+- You want to make your first game and do not know where to start.
+- You know one engine and wonder whether another one would suit your next game better.
+- You are a developer who already knows a language, such as C#, C++ or Python, and wants to see what an engine looks like in it.
+- You choose tools for a team or a class and need more than opinions.
+
+**Questions it answers**
+
+| Question | Where the answer comes from |
+| :--- | :--- |
+| How much code does the same game need? | Lines counted by the same script |
+| What does the code look like? | Five complete versions, side by side in [`engines/`](engines) |
+| How large is the finished game, and how fast does it start? | Measured on the same PC |
+| How many moving objects can it handle? | The [stress test](#the-stress-test) |
+| Can it be tested and built automatically? | Every version is tested on GitHub, or we say why not |
+| What does it cost? | The makers' own license pages |
+| What goes wrong along the way? | Our notes from [building each version](#what-building-it-taught-us) |
+
+**What it does not do**
+
+- It names no overall winner. The right engine depends on your game.
+- It does not test large 3D worlds, online play or teamwork. A small 2D game cannot say much about those.
+- It publishes no number without saying how it was measured.
+
+The game is Tic Tac Toe because everybody knows it, and because it is too small for one version to be a better game than another. What remains is the engine.
+
+## Which engine suits you
+
+This is the guide so far. It rests on what the engines are made for, their licenses, and our work with them. The measurements will make it more precise.
+
+| If you... | Look first at | Because |
+| :--- | :--- | :--- |
+| make your first game, and want it free without conditions | **Godot** | One small download, no account, and an easy language |
+| want to make 2D games and nothing else | **GameMaker** | Everything in it is about 2D |
+| tell a story with text, pictures and choices | **Ren'Py** | Dialogue, choices and saving are already there |
+| want a job in the industry, or know C# or Java | **Unity** | The most used engine, and C# |
+| want large 3D worlds with realistic graphics, or know C++ | **Unreal Engine** | It is built for exactly that |
+| only make something small in 2D | not **Unreal Engine** | You carry a very large engine for very little |
+
+### What it costs
+
+| Engine | To learn and try | To sell your game |
+| :--- | :--- | :--- |
+| Unity | Free | Free below $200,000 in revenue and funding in 12 months, a paid plan above it ([source](https://unity.com/products/unity-personal)) |
+| Unreal Engine | Free | Free up to $1 million in revenue per game, then 5% of what is above it ([source](https://www.unrealengine.com/license)) |
+| Godot | Free | Free, open source under the MIT license ([source](https://godotengine.org/license)) |
+| GameMaker | Free | $99.99 once for the version used here ([source](https://gamemaker.io/en/get)). From 2027, games made with its new GMRT runtime need no paid license, except on consoles ([report](https://www.creativebloq.com/news/gamemaker-will-let-indie-developers-sell-their-games-for-free-from-2027)) |
+| Ren'Py | Free | Free, open source ([source](https://www.renpy.org/doc/html/license.html)) |
+
+*Checked on 31 December 2026. Licenses change, so read the source before you decide.*
 
 ## The engines
 
@@ -79,6 +131,20 @@ They also bring five different languages, from C++ to Python.
 ### Which versions
 
 Each engine uses its newest stable release at the start of the project, or the newest long-term support (LTS) release where the engine offers one. [`engines.json`](engines.json) holds the versions. They stay fixed until all five games are measured, and every result names the version it was measured with.
+
+## What building it taught us
+
+Notes from making each version. They are first impressions of one small project, not a final judgment.
+
+| Engine | Went well | Watch out |
+| :--- | :--- | :--- |
+| **Godot** | No account or license. Building and testing work from the command line, for Windows and browsers alike. | A fixed list with typed inner lists was read wrongly without an error. Only our tests noticed. |
+| **GameMaker** | The code is short and direct. Its command line builds the browser version and runs the tests without an account. | A Windows package needs an account. Common names such as `score` are already taken by the engine. |
+| **Ren'Py** | The rules are plain Python and can be tested without the engine. Menus take only a few lines. | It is made for stories: moving marks and the winning line needed code of their own. A button that returns a value closes the screen. |
+| **Unity** | The code is ordinary C#, which also feels familiar if you know Java. | A license file is needed before anything can be built automatically, and only Unity Hub on a computer makes it. |
+| **Unreal Engine** | The rules are standard C++, and the first complete compile succeeded. | The engine is a 25 GB download even in Epic's smallest Linux image. Simple 2D things, such as one flat color behind the game, take detours. |
+
+Unity and Unreal Engine are not finished, so their notes will grow.
 
 ## The game
 
@@ -120,11 +186,11 @@ All timed results come from the same Windows PC. There is no overall winner: eac
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | Unity | – | – | – | – | – | – |
 | Unreal Engine | – | – | – | – | – | – |
-| Godot | – | – | – | – | – | – |
-| GameMaker | – | – | – | – | – | – |
-| Ren'Py | – | – | – | – | – | – |
+| Godot | – | – | – | – | – | 355 |
+| GameMaker | – | – | – | – | – | 362 |
+| Ren'Py | – | – | – | – | – | 375 |
 
-*Nothing is measured yet. Numbers appear here only after a real run.*
+*Only the lines of code are counted so far. The other numbers follow when all engines have run on the same Windows PC.*
 
 ## Roadmap
 
@@ -137,8 +203,8 @@ The engines that need the least setup come first. Each step ends with something 
 | **0.3** | **Ren'Py** version | Done |
 | **0.4** | **GameMaker** version | Done |
 | **0.5** | **Unity** version | Written, not run yet ([branch](https://github.com/celikgumusdag/game-engine-arena/tree/unity)) |
-| **0.6** | **Unreal Engine** version | Written, not compiled yet ([branch](https://github.com/celikgumusdag/game-engine-arena/tree/unreal)) |
-| **1.0** | All five engines measured on the same PC | Planned |
+| **0.6** | **Unreal Engine** version | Compiles, does not run yet ([branch](https://github.com/celikgumusdag/game-engine-arena/tree/unreal)) |
+| **1.0** | All five engines measured on the same PC, and the guide completed with the results | Planned |
 
 [VERSIONS.md](VERSIONS.md) lists what each version changed.
 
@@ -250,7 +316,7 @@ The full reasoning is in the [design](docs/design.md), and the steps to the firs
 
 ## Support
 
-<p align="center">Curious about the results? You can support the project.</p>
+<p align="center">Did this help you choose? You can support the project.</p>
 
 <p align="center">
   <a href="https://github.com/sponsors/celikgumusdag"><img src="docs/sponsor.svg" alt="Sponsor me" width="180"></a>
