@@ -19,7 +19,7 @@ compare() {
   chmod +x "$1"
   "$@" > "/tmp/$engine.log" 2>&1 &
   sleep "$wait"
-  eval "$(xdotool search --onlyvisible --name 'Tic Tac Toe|Game Engine|GameEngine|game-engine' getwindowgeometry --shell | head -5)"
+  eval "$(xdotool getactivewindow getwindowgeometry --shell)"
   xdotool mousemove $((X + 640)) $((Y + 594))
   sleep 1
   xdotool mousedown 1; sleep 0.3; xdotool mouseup 1
@@ -40,6 +40,7 @@ compare() {
 
 compare godot 10 build/godot/linux/game-engine-arena-godot
 compare unity 20 build/unity/linux/game-engine-arena-unity -logFile /tmp/unity-player.log
+compare gamemaker 10 build/gamemaker/linux/game_engine_arena
 compare renpy 20 "$HOME/renpy/renpy.sh" engines/renpy
 compare unreal 50 /tmp/out/Linux/GameEngineArena/Binaries/Linux/GameEngineArena-Linux-Shipping GameEngineArena -AllowCPUDevices -sm5 -nosound -unattended
 grep -aiE '^renderer:|llvmpipe' /tmp/unity-player.log | head -3
