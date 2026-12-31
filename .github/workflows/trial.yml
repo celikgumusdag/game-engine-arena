@@ -28,10 +28,11 @@ jobs:
       # GameMaker still asks for OpenSSL 1.0, which Ubuntu no longer has. Only this game gets it.
       - name: Old library for GameMaker
         run: |
-          pool=https://archive.ubuntu.com/ubuntu/pool/main/o/openssl1.0
-          file=$(curl -fsS "$pool/" | grep -oE 'libssl1\.0\.0_[^"<>]*_amd64\.deb' | sort -Vu | tail -1)
-          curl -fsSL "$pool/$file" -o "$RUNNER_TEMP/old.deb"
-          dpkg-deb --extract "$RUNNER_TEMP/old.deb" build/gamemaker/old
+          echo 'deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] http://archive.ubuntu.com/ubuntu bionic-updates main' | sudo tee /etc/apt/sources.list.d/bionic.list
+          sudo apt-get update -qq
+          (cd "$RUNNER_TEMP" && apt-get download -qq libssl1.0.0)
+          sudo rm /etc/apt/sources.list.d/bionic.list
+          dpkg-deb --extract "$RUNNER_TEMP"/libssl1.0.0_*.deb build/gamemaker/old
           LD_LIBRARY_PATH=$PWD/build/gamemaker/old/usr/lib/x86_64-linux-gnu ldd build/gamemaker/linux/game_engine_arena | grep 'not found' || true
       - name: Play
         run: bash bench/compare.sh
