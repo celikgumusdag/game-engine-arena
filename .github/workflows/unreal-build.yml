@@ -1,13 +1,21 @@
 name: Unreal build
+
+# Packages the Linux version with Epic's own image, starts it and lets it measure itself. This takes
+# about 25 minutes, so on main it only runs by hand. It needs the secret EPIC_GHCR_TOKEN: a GitHub token
+# with read:packages, from an account that is linked to Epic Games.
 on:
+  workflow_dispatch:
   push:
     branches: [unreal]
-    paths: [.github/workflows/unreal-build.yml, engines/unreal/**, .github/actions/unreal/**]
+    paths: [engines/unreal/**, .github/actions/unreal/**, .github/workflows/unreal-build.yml]
+
 permissions:
-  contents: write
+  contents: read
+
 concurrency:
   group: unreal-build
   cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,51 +27,38 @@ jobs:
         with:
           path: /tmp/out
           key: unreal-package-${{ hashFiles('engines/unreal/Source/**', 'engines/unreal/Config/**', 'engines/unreal/Content/**', 'engines/unreal/*.uproject') }}-both
-      - if: steps.package.outputs.cache-hit != 'true'
+      - name: Install Unreal
+        if: steps.package.outputs.cache-hit != 'true'
         run: bash .github/actions/unreal/install.sh
         env:
           TOKEN: ${{ secrets.EPIC_GHCR_TOKEN }}
           OWNER: ${{ github.repository_owner }}
-          VERSION: "5.9"
-      - if: steps.package.outputs.cache-hit != 'true'
+          VERSION: '5.9'
+      - name: Package the game
+        if: steps.package.outputs.cache-hit != 'true'
         run: |
+          # This machine draws without a graphics card, and that only works with the older shader model.
           printf '\n[/Script/LinuxTargetPlatform.LinuxTargetSettings]\n+TargetedRHIs=SF_VULKAN_SM5\n+TargetedRHIs=SF_VULKAN_SM6\n' >> engines/unreal/Config/DefaultEngine.ini
-          sudo chown -R 1000:1000 engines/unreal; sudo chmod -R a+rwX engines/unreal
-          cat > /tmp/ue.sh <<'S'
-          sudo podman run --rm --network host --user ue4 -e HOME=/home/ue4 -v "$GITHUB_WORKSPACE/engines/unreal:/project" -v /tmp/out:/out --workdir /home/ue4/UnrealEngine --rootfs "$HOME/unreal" "$@"
-          S
-          mkdir -p /tmp/out; chmod 777 /tmp/out
-          start=$SECONDS
-          bash /tmp/ue.sh Engine/Build/BatchFiles/RunUAT.sh BuildCookRun -project=/project/GameEngineArena.uproject -platform=Linux -clientconfig=Development -build -cook -stage -pak -package -archive -archivedirectory=/out -noP4 -utf8output -nodebuginfo > /tmp/build.log 2>&1 || { grep -E 'rror' /tmp/build.log | tail -40; echo PACKAGE FAILED; exit 1; }
-          echo "TOOK $((SECONDS - start)) s"; grep -E "[Ee]rror:|Warning:|BUILD SUCCESSFUL|BUILD FAILED|AutomationTool exiting" /tmp/build.log | sort | uniq -c | sort -rn | head -50; tail -15 /tmp/build.log
-          sudo chown -R $USER /tmp/out; du -sh /tmp/out; df -h / $HOME/unreal
-      - run: |
-          sudo apt-get update -qq; sudo apt-get install -y -qq xvfb openbox xdotool imagemagick mesa-vulkan-drivers libvulkan1 vulkan-tools >/dev/null 2>&1
-          mkdir -p /tmp/shots; export DISPLAY=:9 SDL_AUDIODRIVER=dummy; export ARENA_OUTPUT=/tmp/bench; mkdir -p $ARENA_OUTPUT
-          Xvfb :9 -screen 0 1600x900x24 & sleep 2; openbox & sleep 1
-          game=$(find /tmp/out -name "GameEngineArena*" -path "*Binaries/Linux/*" -type f -perm -u+x | head -1); echo "GAME $game"; sudo chmod -R a+rwX /tmp/out
-          set +e
-          base="GameEngineArena -AllowCPUDevices -nosound -unattended -stdout -FullStdOutLogOutput"
-          swift=$(find /opt /usr -name "vk_swiftshader_icd.json" 2>/dev/null | head -1); lvp=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1); echo "ICD $lvp | $swift"
-          shot() { import -window root /tmp/shots/$1.png; }
-          found=
-          for icd in "$lvp" "$swift"; do for flags in "-sm5" "-sm5 -norhithread -onethread" "-sm6 -norhithread -onethread" "-sm5 -dpcvars=r.Vulkan.AllowAsyncCompute=0,r.Vulkan.Bindless=0,r.PSOPrecaching=0"; do
-            [ -n "$icd" ] && [ -z "$found" ] || continue
-            export VK_ICD_FILENAMES=$icd VK_DRIVER_FILES=$icd
-            "$game" $base $flags > /tmp/game.log 2>&1 & sleep 50
-            if pgrep -f Binaries/Linux/GameEngineArena >/dev/null; then echo "TRY ok: $icd $flags"; found="$flags"; else echo "TRY crashed: $icd $flags"; grep -E "Fatal|Assert|SIG|\.so!|Error" /tmp/game.log | head -8; fi
-          done; done
-          [ -n "$found" ] || { tail -40 /tmp/game.log; exit 1; }
-          args="$base $found"; shot menu
-          eval $(xdotool search --name "GameEngineArena|Tic Tac Toe|Game Engine" getwindowgeometry --shell | head -5); echo "WINDOW $X $Y $WIDTH $HEIGHT"
-          click() { xdotool mousemove $((X+$1)) $((Y+$2)); sleep 1; xdotool mousedown 1; sleep .4; xdotool mouseup 1; sleep 2.5; }
-          click 640 288; for c in "464 172" "640 172" "640 348" "816 172" "816 524"; do click $c; done; sleep 2; shot win
-          click 774 664; xdotool key 1; sleep 3; shot again; xdotool key Escape; sleep 2; click 640 472; click 464 172; sleep 3; shot hard
-          xdotool key Escape; sleep 2; click 640 594; sleep 6; shot stress; sleep 1; pkill -x GameEngineArena; pkill -f "Linux/GameEngineArena GameEngineArena"; sleep 3
-          grep -a -E "Error|Fatal|LogVulkanRHI: .*(Device|GPU)|Selected|Assert|LogPak|Rubik|theme" /tmp/game.log | tr -d "\000" | head -20
-          ARENA_MODE=ready timeout 90 "$game" $args >/dev/null 2>&1; echo "READY $?"; time ARENA_MODE=stress timeout 250 "$game" $args >/tmp/stress.log 2>&1; echo "STRESS $?"; ls -la $ARENA_OUTPUT
-          for f in $ARENA_OUTPUT/*; do echo "OUT $f $(cat $f)"; done
-      - if: always()
+          sudo chown -R 1000:1000 engines/unreal
+          mkdir -p /tmp/out && chmod 777 /tmp/out
+          sudo podman run --rm --network host --user ue4 --env HOME=/home/ue4 --workdir /home/ue4/UnrealEngine \
+            --volume "$PWD/engines/unreal:/project" --volume /tmp/out:/out --rootfs "$HOME/unreal" \
+            Engine/Build/BatchFiles/RunUAT.sh BuildCookRun -project=/project/GameEngineArena.uproject \
+            -platform=Linux -clientconfig=Development -build -cook -stage -pak -package -archive \
+            -archivedirectory=/out -noP4 -utf8output -nodebuginfo > /tmp/build.log 2>&1 \
+            || { grep --text -E 'error|Error' /tmp/build.log | tail -40; exit 1; }
+          sudo chown -R "$USER" /tmp/out
+          du -sh /tmp/out
+      - name: Start the game and let it measure itself
         run: |
-          mkdir -p /tmp/shots && cd /tmp/shots && git init -q && git checkout -q -b try-shots && git add -A && git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -q --allow-empty -m shots
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" try-shots
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-vulkan-drivers libvulkan1 > /dev/null
+          export ARENA_OUTPUT=$RUNNER_TEMP/arena
+          mkdir -p "$ARENA_OUTPUT"
+          chmod +x /tmp/out/Linux/GameEngineArena/Binaries/Linux/GameEngineArena
+          for mode in ready stress; do
+            ARENA_MODE=$mode timeout 180 xvfb-run --auto-servernum --server-args '-screen 0 1280x720x24' \
+              /tmp/out/Linux/GameEngineArena/Binaries/Linux/GameEngineArena GameEngineArena \
+              -AllowCPUDevices -sm5 -nosound -unattended -stdout > "$RUNNER_TEMP/$mode.log" 2>&1 || true
+            if [ ! -s "$ARENA_OUTPUT/$mode.json" ]; then tr -d '\000' < "$RUNNER_TEMP/$mode.log" | tail -60; exit 1; fi
+            echo "$mode: $(cat "$ARENA_OUTPUT/$mode.json")"
+          done

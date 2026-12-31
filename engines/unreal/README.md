@@ -1,12 +1,12 @@
 # Unreal Engine version
 
-Written without Unreal at hand: the rules are tested, the rest has never been compiled. Expect a few rounds of fixes.
+The Linux version is packaged, started and played on GitHub by the workflow **Unreal build**. The Windows version has not been built yet.
 
 ## First run on Windows
 
 1. Install Visual Studio with the workload "Game development with C++".
 2. Install Unreal Engine 5.9 with the Epic Games Launcher.
-3. Get this branch: `git clone --branch unreal https://github.com/celikgumusdag/game-engine-arena.git`
+3. Clone the repository: `git clone https://github.com/celikgumusdag/game-engine-arena.git`
 4. Build the package from the root of the repository. The path of `RunUAT.bat` depends on where Unreal is installed:
 
    ```powershell
