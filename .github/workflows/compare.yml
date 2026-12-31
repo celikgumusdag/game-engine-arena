@@ -4,8 +4,6 @@ name: Compare
 # no graphics card, so the processor draws everything: see "Trial run" in the README.
 on:
   workflow_dispatch:
-  push:
-    branches: [stress]
 
 permissions:
   contents: write
@@ -50,8 +48,14 @@ jobs:
           npx --yes @gamemaker/gm-cli@2.4.1 package --target linux -o "$RUNNER_TEMP/gamemaker.zip" game-engine-arena.yyp
           mkdir -p ../../build/gamemaker
           unzip -q "$RUNNER_TEMP/gamemaker.zip" -d ../../build/gamemaker/linux
-          find ../../build/gamemaker/linux | head -20
-          ls -R ../../build/gamemaker | head; file ../../build/gamemaker/linux/game_engine_arena; ldd ../../build/gamemaker/linux/game_engine_arena
+      # GameMaker still asks for OpenSSL 1.0, which Ubuntu no longer has. Only this game gets it.
+      - name: Old library for GameMaker
+        run: |
+          pool=https://archive.ubuntu.com/ubuntu/pool/main/o/openssl1.0
+          file=$(curl -fsS "$pool/" | grep -oE 'libssl1\.0\.0_[^"<>]*_amd64\.deb' | sort -Vu | tail -1)
+          curl -fsSL "$pool/$file" -o "$RUNNER_TEMP/old.deb"
+          dpkg-deb --extract "$RUNNER_TEMP/old.deb" build/gamemaker/old
+          LD_LIBRARY_PATH=$PWD/build/gamemaker/old/usr/lib/x86_64-linux-gnu ldd build/gamemaker/linux/game_engine_arena | grep 'not found' || true
       - name: Play
         run: bash bench/compare.sh
       - if: always()

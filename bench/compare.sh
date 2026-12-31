@@ -41,7 +41,7 @@ compare() {
 
 compare godot 10 build/godot/linux/game-engine-arena-godot
 compare unity 20 build/unity/linux/game-engine-arena-unity -logFile /tmp/unity-player.log
-compare gamemaker 10 build/gamemaker/linux/game_engine_arena
+LD_LIBRARY_PATH=$PWD/build/gamemaker/old/usr/lib/x86_64-linux-gnu compare gamemaker 10 build/gamemaker/linux/game_engine_arena
 compare renpy 20 "$HOME/renpy/renpy.sh" engines/renpy
 compare unreal 50 /tmp/out/Linux/GameEngineArena/Binaries/Linux/GameEngineArena-Linux-Shipping GameEngineArena -AllowCPUDevices -sm5 -nosound -unattended
 grep -aiE '^renderer:|llvmpipe' /tmp/unity-player.log | head -3
