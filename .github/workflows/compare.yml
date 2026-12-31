@@ -48,9 +48,10 @@ jobs:
         working-directory: engines/gamemaker
         run: |
           npx --yes @gamemaker/gm-cli@2.4.1 package --target linux -o "$RUNNER_TEMP/gamemaker.zip" game-engine-arena.yyp
+          mkdir -p ../../build/gamemaker
           unzip -q "$RUNNER_TEMP/gamemaker.zip" -d ../../build/gamemaker/linux
           find ../../build/gamemaker/linux | head -20
-          ldd ../../build/gamemaker/linux/game_engine_arena | grep 'not found' || true
+          ls -R ../../build/gamemaker | head; file ../../build/gamemaker/linux/game_engine_arena; ldd ../../build/gamemaker/linux/game_engine_arena
       - name: Play
         run: bash bench/compare.sh
       - if: always()

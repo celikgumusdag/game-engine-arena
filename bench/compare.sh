@@ -4,7 +4,8 @@
 set -u
 shots=/tmp/shots
 mkdir -p "$shots"
-export DISPLAY=:9
+# GameMaker packs its game in one file that otherwise wants to be mounted.
+export DISPLAY=:9 APPIMAGE_EXTRACT_AND_RUN=1
 Xvfb :9 -screen 0 1600x900x24 > /dev/null 2>&1 &
 sleep 2
 openbox > /dev/null 2>&1 &
