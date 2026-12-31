@@ -1,15 +1,19 @@
 name: Unity
 
-# Tests the rules and checks the scripts without Unity. Building needs the secrets UNITY_LICENSE,
-# UNITY_EMAIL and UNITY_PASSWORD, and is skipped until they exist.
+# Tests the rules and checks the scripts without Unity. Building needs the secrets UNITY_EMAIL
+# and UNITY_PASSWORD: a Unity account without two-step sign-in, which gets a free Personal license.
 on:
   push:
     branches: [main, unity]
-    paths: [engines/unity/**, shared/**, .github/workflows/unity.yml]
+    paths: [engines/unity/**, shared/**, .github/workflows/unity.yml, .github/actions/unity/**]
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# The license is for one machine at a time.
+concurrency:
+  group: unity
 
 jobs:
   test:
@@ -25,34 +29,36 @@ jobs:
   build:
     needs: test
     runs-on: ubuntu-latest
-    env:
-      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+    timeout-minutes: 90
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         include:
-          - { target: StandaloneWindows64, method: Builder.Windows, folder: windows }
-          - { target: WebGL, method: Builder.Web, folder: web }
+          - { module: windows-mono, methods: 'StandaloneLinux64:Linux StandaloneWindows64:Windows' }
+          - { module: webgl, methods: 'WebGL:Web' }
     steps:
-      - if: env.UNITY_LICENSE == ''
-        run: echo "::notice::Skipped, because the secret UNITY_LICENSE does not exist yet."
-      - if: env.UNITY_LICENSE != ''
-        uses: actions/checkout@v4
-      - if: env.UNITY_LICENSE != ''
-        uses: game-ci/unity-builder@v4
+      - uses: actions/checkout@v4
+      - name: Get Unity
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          version=$(sed -n 's/^m_EditorVersion: //p' engines/unity/ProjectSettings/ProjectVersion.txt)
+          for revision in 4 3; do
+            image=unityci/editor:ubuntu-$version-${{ matrix.module }}-$revision
+            if docker pull -q "$image"; then echo "IMAGE=$image" >> "$GITHUB_ENV"; exit 0; fi
+          done
+          exit 1
+      - name: Build
+        run: |
+          docker run --rm --env UNITY_EMAIL --env UNITY_PASSWORD --volume "$PWD:/repo" "$IMAGE" \
+            bash /repo/.github/actions/unity/build.sh ${{ matrix.methods }}
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      - run: du -sh build/unity/*
+      - uses: actions/upload-artifact@v4
         with:
-          projectPath: engines/unity
-          targetPlatform: ${{ matrix.target }}
-          buildMethod: ${{ matrix.method }}
-          versioning: None
-          allowDirtyBuild: true
-          containerRegistryImageVersion: 4
-      - if: env.UNITY_LICENSE != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: unity-${{ matrix.folder }}
-          path: build/unity/${{ matrix.folder }}
+          name: unity-${{ matrix.module }}
+          path: build/unity
           if-no-files-found: error
           retention-days: 7

@@ -12,6 +12,9 @@ public static class Builder
     [MenuItem("Game Engine Arena/Build for Windows")]
     public static void Windows() => Build(BuildTarget.StandaloneWindows64, "windows/game-engine-arena-unity.exe");
 
+    [MenuItem("Game Engine Arena/Build for Linux")]
+    public static void Linux() => Build(BuildTarget.StandaloneLinux64, "linux/game-engine-arena-unity");
+
     [MenuItem("Game Engine Arena/Build for browsers")]
     public static void Web()
     {
