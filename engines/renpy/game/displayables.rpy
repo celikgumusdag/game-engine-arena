@@ -110,9 +110,13 @@ init -4 python:
             return result
 
         def draw_status(self, result, width, height, st, at):
-            label = "Score: %d" % self.meter.score if self.meter.done else "%d marks" % len(self.marks)
-            panel = renpy.render(Transform(box("cell"), xysize=(400, 72)), width, height, st, at)
-            result.blit(panel, ((width - 400) // 2, 16))
+            meter = self.meter
+            if meter.done:
+                label = "Score: %d, %d fps at %d" % (meter.score, meter.fps[-1], meter.count)
+            else:
+                label = "%d marks" % len(self.marks) + (", %d fps" % meter.fps[-1] if meter.fps else "")
+            panel = renpy.render(Transform(box("cell"), xysize=(480, 72)), width, height, st, at)
+            result.blit(panel, ((width - 480) // 2, 16))
             text = renpy.render(Text(label, size=look["text"]["button"]), width, height, st, at)
             text_width, text_height = text.get_size()
             result.blit(text, (int(width - text_width) // 2, int(16 + (72 - text_height) / 2)))
@@ -132,7 +136,7 @@ init -4 python:
                 if len(self.scores) < self.settings["runs"]:
                     self.start_run()
                 else:
-                    save_result("stress", scores=self.scores)
+                    save_result("stress", scores=self.scores, counts=self.meter.counts, fps=self.meter.fps)
                     renpy.quit()
             elif self.benchmark:
                 renpy.timeout(0.25)

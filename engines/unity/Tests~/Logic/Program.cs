@@ -78,6 +78,7 @@ Check((meter.Count, meter.Score), (125, 100), "One step passed");
 Feed(meter, 16);
 Check((meter.Count, meter.Score), (157, 125), "Growth is rounded up");
 Feed(meter, 25);
+Check((meter.Counts.Count, meter.Counts[2], meter.Fps[2]), (3, 157, 40), "Frames per second of a step");
 Check((meter.Done, meter.Score), (true, 125), "The last passed step is the score");
 meter = Meter();
 Feed(meter, 20);

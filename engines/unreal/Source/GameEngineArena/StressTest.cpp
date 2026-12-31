@@ -203,7 +203,7 @@ void AStressTest::Tick(float Seconds)
 		StartRun();
 		return;
 	}
-	Bench::SaveStress(Scores);
+	Bench::SaveStress(Scores, *Meter);
 	FPlatformMisc::RequestExit(false);
 }
 
@@ -213,7 +213,12 @@ FText AStressTest::GetStatus() const
 	{
 		return FText::GetEmpty();
 	}
+	if (Meter->GetFps().empty())
+	{
+		return FText::FromString(FString::Printf(TEXT("%d marks"), Marks.Num()));
+	}
+	const int32 Fps = Meter->GetFps().back();
 	return FText::FromString(Meter->IsDone()
-		? FString::Printf(TEXT("Score: %d"), Meter->GetScore())
-		: FString::Printf(TEXT("%d marks"), Marks.Num()));
+		? FString::Printf(TEXT("Score: %d, %d fps at %d"), Meter->GetScore(), Fps, Meter->GetCount())
+		: FString::Printf(TEXT("%d marks, %d fps"), Marks.Num(), Fps));
 }

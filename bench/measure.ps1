@@ -87,7 +87,8 @@ $game = Start-Process $program -PassThru
 $null = $game.Handle
 if (-not $game.WaitForExit(30 * 60 * 1000)) { $game.Kill(); throw 'The stress test took over 30 minutes.' }
 Remove-Item Env:ARENA_MODE, Env:ARENA_OUTPUT
-$scores = @((Get-Content $stress -Raw | ConvertFrom-Json).scores)
+$run = Get-Content $stress -Raw | ConvertFrom-Json
+$scores = @($run.scores)
 
 $system = Get-CimInstance Win32_OperatingSystem
 $result = [ordered]@{
@@ -102,6 +103,9 @@ $result = [ordered]@{
   }
   stressScore  = Get-Median $scores
   stressRuns   = $scores
+  # Every step of the last run: how many marks, and how many frames per second.
+  stressCounts = @($run.counts)
+  stressFps    = @($run.fps)
   packageBytes = $packageBytes
   startupMs    = [math]::Round((Get-Median $startups))
   memoryBytes  = $memoryBytes

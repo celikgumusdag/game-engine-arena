@@ -296,8 +296,8 @@ void SStressScreen::Construct(const FArguments& InArgs)
 
 	const TSharedRef<SCanvas> Canvas = SNew(SCanvas);
 	Canvas->AddSlot()
-		.Position(FVector2D(160, 16))
-		.Size(FVector2D(400, 72))
+		.Position(FVector2D(120, 16))
+		.Size(FVector2D(480, 72))
 		[
 			SNew(SBorder).BorderImage(&Panel)
 		];

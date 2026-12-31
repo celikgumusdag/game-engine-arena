@@ -13,6 +13,9 @@ public sealed class StressMeter
     public int Score { get; private set; }
     public bool Done { get; private set; }
     public double Elapsed { get; private set; }
+    /// <summary>The number of marks of every finished step, and the frames per second it reached.</summary>
+    public List<int> Counts { get; } = new List<int>();
+    public List<int> Fps { get; } = new List<int>();
 
     public StressMeter(int start, double growth, double warmup, double step, double limit)
     {
@@ -36,6 +39,8 @@ public sealed class StressMeter
         if (Elapsed < step) return;
         frames.Sort();
         var slowestAllowed = frames[(int)Math.Ceiling(frames.Count * 0.95) - 1];
+        Counts.Add(Count);
+        Fps.Add((int)Math.Round(frames.Count * 1000 / Elapsed));
         frames.Clear();
         Elapsed = 0;
         if (slowestAllowed >= limit)

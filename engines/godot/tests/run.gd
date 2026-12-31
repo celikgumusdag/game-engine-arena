@@ -112,6 +112,7 @@ func test_stress_steps() -> void:
 	check([meter.count, meter.score], [157, 125], "Growth is rounded up")
 	feed(meter, 25.0)
 	check([meter.done, meter.score], [true, 125], "The last passed step is the score")
+	check([meter.counts, meter.fps.back()], [[100, 125, 157], 40], "Frames per second of a step")
 
 
 func test_stress_limit() -> void:

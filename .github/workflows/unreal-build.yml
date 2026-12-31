@@ -5,15 +5,13 @@ name: Unreal build
 # with read:packages, from an account that is linked to Epic Games.
 on:
   workflow_dispatch:
-  push:
-    branches: [unreal]
-    paths: [engines/unreal/**, .github/actions/unreal/**, .github/workflows/unreal-build.yml]
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: unreal-build
+  group: unreal-build-${{ github.workflow }}
   cancel-in-progress: true
 
 jobs:
@@ -26,7 +24,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: /tmp/out
-          key: unreal-package-${{ hashFiles('engines/unreal/Source/**', 'engines/unreal/Config/**', 'engines/unreal/Content/**', 'engines/unreal/*.uproject') }}-both
+          key: unreal-package-${{ hashFiles('engines/unreal/Source/**', 'engines/unreal/Config/**', 'engines/unreal/Content/**', 'engines/unreal/*.uproject') }}-shipping
       - name: Install Unreal
         if: steps.package.outputs.cache-hit != 'true'
         run: bash .github/actions/unreal/install.sh
@@ -44,7 +42,7 @@ jobs:
           sudo podman run --rm --network host --user ue4 --env HOME=/home/ue4 --workdir /home/ue4/UnrealEngine \
             --volume "$PWD/engines/unreal:/project" --volume /tmp/out:/out --rootfs "$HOME/unreal" \
             Engine/Build/BatchFiles/RunUAT.sh BuildCookRun -project=/project/GameEngineArena.uproject \
-            -platform=Linux -clientconfig=Development -build -cook -stage -pak -package -archive \
+            -platform=Linux -clientconfig=Shipping -build -cook -stage -pak -package -archive \
             -archivedirectory=/out -noP4 -utf8output -nodebuginfo > /tmp/build.log 2>&1 \
             || { grep --text -E 'error|Error' /tmp/build.log | tail -40; exit 1; }
           sudo chown -R "$USER" /tmp/out
@@ -54,10 +52,10 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-vulkan-drivers libvulkan1 > /dev/null
           export ARENA_OUTPUT=$RUNNER_TEMP/arena
           mkdir -p "$ARENA_OUTPUT"
-          chmod +x /tmp/out/Linux/GameEngineArena/Binaries/Linux/GameEngineArena
+          chmod +x /tmp/out/Linux/GameEngineArena/Binaries/Linux/GameEngineArena-Linux-Shipping
           for mode in ready stress; do
             ARENA_MODE=$mode timeout 180 xvfb-run --auto-servernum --server-args '-screen 0 1280x720x24' \
-              /tmp/out/Linux/GameEngineArena/Binaries/Linux/GameEngineArena GameEngineArena \
+              /tmp/out/Linux/GameEngineArena/Binaries/Linux/GameEngineArena-Linux-Shipping GameEngineArena \
               -AllowCPUDevices -sm5 -nosound -unattended -stdout > "$RUNNER_TEMP/$mode.log" 2>&1 || true
             if [ ! -s "$ARENA_OUTPUT/$mode.json" ]; then tr -d '\000' < "$RUNNER_TEMP/$mode.log" | tail -60; exit 1; fi
             echo "$mode: $(cat "$ARENA_OUTPUT/$mode.json")"

@@ -7,13 +7,19 @@ on:
     branches: [main]
     paths: [engines/unity/**, shared/**, .github/workflows/unity.yml, .github/actions/unity/**]
   workflow_dispatch:
+  # Compare only needs the desktop versions.
+  workflow_call:
+    inputs:
+      compare:
+        type: boolean
+        default: true
 
 permissions:
   contents: read
 
 # The license is for one machine at a time.
 concurrency:
-  group: unity
+  group: unity-${{ inputs.compare }}
 
 jobs:
   test:
@@ -28,7 +34,7 @@ jobs:
 
   # Takes about 20 minutes, so it only runs by hand.
   build:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name != 'push' || inputs.compare
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -36,9 +42,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        include:
-          - { module: windows-mono, methods: 'StandaloneLinux64:Linux StandaloneWindows64:Windows' }
-          - { module: webgl, methods: 'WebGL:Web' }
+        module: ${{ fromJSON(inputs.compare && '["windows-mono"]' || '["windows-mono", "webgl"]') }}
     steps:
       - uses: actions/checkout@v4
       - name: Get Unity
@@ -53,8 +57,9 @@ jobs:
       - name: Build
         run: |
           docker run --rm --shm-size=2g --env UNITY_EMAIL --env UNITY_PASSWORD --volume "$PWD:/repo" "$IMAGE" \
-            bash /repo/.github/actions/unity/build.sh ${{ matrix.methods }}
+            bash /repo/.github/actions/unity/build.sh $METHODS
         env:
+          METHODS: ${{ matrix.module == 'webgl' && 'WebGL:Web' || 'StandaloneLinux64:Linux StandaloneWindows64:Windows' }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
       - run: du -sh build/unity/*
@@ -63,4 +68,4 @@ jobs:
           name: unity-${{ matrix.module }}
           path: build/unity
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 3

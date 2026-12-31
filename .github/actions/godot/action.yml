@@ -16,7 +16,7 @@ runs:
         path: |
           ~/godot
           ~/.local/share/godot/export_templates
-        key: godot-${{ steps.version.outputs.version }}-templates-${{ inputs.templates }}
+        key: godot-${{ steps.version.outputs.version }}-templates-${{ inputs.templates }}-linux
     - if: steps.cache.outputs.cache-hit != 'true'
       shell: bash
       env:
@@ -38,7 +38,7 @@ runs:
           folder=~/.local/share/godot/export_templates/$VERSION.stable
           mkdir -p "$folder"
           unzip -q -j "Godot_v$VERSION-stable_export_templates.tpz" \
-            templates/version.txt 'templates/web_nothreads_*' 'templates/windows_*_x86_64*' -d "$folder"
+            templates/version.txt 'templates/web_nothreads_*' 'templates/windows_*_x86_64*' templates/linux_release.x86_64 -d "$folder"
           rm "Godot_v$VERSION-stable_export_templates.tpz"
         fi
     - shell: bash
