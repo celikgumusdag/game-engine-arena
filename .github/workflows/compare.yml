@@ -4,6 +4,8 @@ name: Compare
 # no graphics card, so the processor draws everything: see "Trial run" in the README.
 on:
   workflow_dispatch:
+  push:
+    branches: [stress]
 
 permissions:
   contents: write
