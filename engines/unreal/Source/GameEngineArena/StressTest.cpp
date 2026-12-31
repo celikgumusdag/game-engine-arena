@@ -97,13 +97,16 @@ void AStressTest::BeginPlay()
 	UCameraComponent* View = Camera->GetCameraComponent();
 	View->SetProjectionMode(ECameraProjectionMode::Orthographic);
 	View->SetOrthoWidth(static_cast<float>(Edge.X * 2));
-	View->SetConstraintAspectRatio(false);
+	// Tied to the shape of the window. Otherwise the width would follow from the height.
+	View->SetAspectRatio(static_cast<float>(Edge.X / Edge.Y));
+	View->SetConstraintAspectRatio(true);
 	if (APlayerController* Player = GetWorld()->GetFirstPlayerController())
 	{
 		Player->SetViewTarget(Camera);
 	}
 	// The colors go to the screen as they are.
 	GEngine->GameViewport->EngineShowFlags.SetTonemapper(false);
+	GEngine->GameViewport->EngineShowFlags.SetEyeAdaptation(false);
 	AddBackground();
 	StartRun();
 }
@@ -138,6 +141,8 @@ void AStressTest::AddBackground()
 	Background = GetWorld()->SpawnActor<AStressMark>();
 	Background->Prepare(Plane, Material, Random, Edge);
 	Background->SetActorTickEnabled(false);
+	// Drawn first. By distance alone it would cover the marks far from the middle.
+	Background->FindComponentByClass<UStaticMeshComponent>()->SetTranslucentSortPriority(-1);
 	Background->SetActorLocation(FVector(0, 0, -100));
 	Background->SetActorScale3D(FVector(Edge.GetMax() * 3 / PlaneSize, Edge.GetMax() * 3 / PlaneSize, 1));
 }
