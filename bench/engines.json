@@ -44,5 +44,21 @@
       "skip": ["scr_tests", ".gmcache"],
       "comment": "//"
     }
+  },
+  "unreal": {
+    "shared": "engines/unreal/Content/Shared",
+    "without": ["rules-cases.json", "box.png"],
+    "command": "RunUAT.bat",
+    "clean": ["engines/unreal/Binaries", "engines/unreal/Intermediate", "engines/unreal/Saved", "build/unreal/windows"],
+    "create": "build/unreal/windows",
+    "build": ["BuildCookRun", "-project={root}/engines/unreal/GameEngineArena.uproject", "-platform=Win64", "-clientconfig=Shipping", "-build", "-cook", "-stage", "-pak", "-package", "-archive", "-archivedirectory={root}/build/unreal/windows", "-noP4", "-utf8output"],
+    "output": "build/unreal/windows/Windows",
+    "program": "GameEngineArena/Binaries/Win64/GameEngineArena-Win64-Shipping.exe",
+    "source": {
+      "folder": "engines/unreal",
+      "extensions": [".h", ".cpp"],
+      "skip": ["Tests", "Intermediate", "Saved"],
+      "comment": "//"
+    }
   }
 }

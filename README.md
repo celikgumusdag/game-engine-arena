@@ -22,16 +22,16 @@
   <a href="https://www.renpy.org"><img src="docs/badges/renpy.svg" alt="Ren'Py version"></a>
 </p>
 
-> **Status:** the Godot, GameMaker and Ren'Py versions are playable. Unity and Unreal Engine are written and wait on their own branches until they run. The measurements come last. See the [roadmap](#roadmap).
+> **Status:** the Unreal Engine, Godot, GameMaker and Ren'Py versions are playable. Unity is written and waits on its own branch for a license. The measurements come last. See the [roadmap](#roadmap).
 
 ## Screenshots
 
 The games look the same on purpose. The name above each picture says which engine made it.
 
-| Godot | GameMaker | Ren'Py |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/godot-menu.jpg" alt="Menu in Godot 4.8" width="270"> | <img src="docs/screenshots/gamemaker-menu.jpg" alt="Menu in GameMaker 2026.0 LTS" width="270"> | <img src="docs/screenshots/renpy-menu.jpg" alt="Menu in Ren'Py 8.6.2" width="270"> |
-| <img src="docs/screenshots/godot-game.jpg" alt="Finished game in Godot 4.8" width="270"> | <img src="docs/screenshots/gamemaker-game.jpg" alt="Finished game in GameMaker 2026.0 LTS" width="270"> | <img src="docs/screenshots/renpy-game.jpg" alt="Finished game in Ren'Py 8.6.2" width="270"> |
+| Unreal Engine | Godot | GameMaker | Ren'Py |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/unreal-menu.jpg" alt="Menu in Unreal Engine 5.9" width="205"> | <img src="docs/screenshots/godot-menu.jpg" alt="Menu in Godot 4.8" width="205"> | <img src="docs/screenshots/gamemaker-menu.jpg" alt="Menu in GameMaker 2026.0 LTS" width="205"> | <img src="docs/screenshots/renpy-menu.jpg" alt="Menu in Ren'Py 8.6.2" width="205"> |
+| <img src="docs/screenshots/unreal-game.jpg" alt="Finished game in Unreal Engine 5.9" width="205"> | <img src="docs/screenshots/godot-game.jpg" alt="Finished game in Godot 4.8" width="205"> | <img src="docs/screenshots/gamemaker-game.jpg" alt="Finished game in GameMaker 2026.0 LTS" width="205"> | <img src="docs/screenshots/renpy-game.jpg" alt="Finished game in Ren'Py 8.6.2" width="205"> |
 
 <p align="center">
   <img src="docs/screenshots/stress.jpg" alt="Stress test in Godot 4.8, with many moving X and O marks" width="560">
@@ -142,9 +142,9 @@ Notes from making each version. They are first impressions of one small project,
 | **GameMaker** | The code is short and direct. Its command line builds the browser version and runs the tests without an account. | A Windows package needs an account. Common names such as `score` are already taken by the engine. |
 | **Ren'Py** | The rules are plain Python and can be tested without the engine. Menus take only a few lines. | It is made for stories: moving marks and the winning line needed code of their own. A button that returns a value closes the screen. |
 | **Unity** | The code is ordinary C#, which also feels familiar if you know Java. | A license file is needed before anything can be built automatically, and only Unity Hub on a computer makes it. |
-| **Unreal Engine** | The rules are standard C++, and the first complete compile succeeded. | The engine is a 25 GB download even in Epic's smallest Linux image. Simple 2D things, such as one flat color behind the game, take detours. |
+| **Unreal Engine** | The rules are standard C++ and can be tested without the engine. The whole game compiled the first time. | The engine is a 25 GB download even in Epic's smallest Linux image, and packaging this tiny game took over 7 minutes. It needs about three times the code of the others. Plain 2D colors come out wrong until exposure and tone mapping are off. |
 
-Unity and Unreal Engine are not finished, so their notes will grow.
+Unity is not finished, so its notes will grow.
 
 ## The game
 
@@ -185,7 +185,7 @@ All timed results come from the same Windows PC. There is no overall winner: eac
 | Engine | Stress score | Package size | Startup | Memory | Build time | Lines of code |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | Unity | – | – | – | – | – | – |
-| Unreal Engine | – | – | – | – | – | – |
+| Unreal Engine | – | – | – | – | – | 1,103 |
 | Godot | – | – | – | – | – | 355 |
 | GameMaker | – | – | – | – | – | 362 |
 | Ren'Py | – | – | – | – | – | 375 |
@@ -202,8 +202,8 @@ The engines that need the least setup come first. Each step ends with something 
 | **0.2** | Shared rules and images, **Godot** version, stress test, measuring script | Done |
 | **0.3** | **Ren'Py** version | Done |
 | **0.4** | **GameMaker** version | Done |
-| **0.5** | **Unity** version | Written, not run yet ([branch](https://github.com/celikgumusdag/game-engine-arena/tree/unity)) |
-| **0.6** | **Unreal Engine** version | Compiles, does not run yet ([branch](https://github.com/celikgumusdag/game-engine-arena/tree/unreal)) |
+| **0.5** | **Unreal Engine** version | Done |
+| **0.6** | **Unity** version | Written, not run yet ([branch](https://github.com/celikgumusdag/game-engine-arena/tree/unity)) |
 | **1.0** | All five engines measured on the same PC, and the guide completed with the results | Planned |
 
 [VERSIONS.md](VERSIONS.md) lists what each version changed.
@@ -257,6 +257,15 @@ Open `engines/gamemaker/game-engine-arena.yyp` in GameMaker, or use its command 
 | `gm-cli run --target windows --config Test` | Runs the tests and prints the result |
 | `gm-cli package --target operagx -o web.zip` | Makes the browser version |
 
+### Unreal Engine
+
+Open `engines/unreal/GameEngineArena.uproject`, or follow [its own page](engines/unreal/README.md) to build it on Windows. The rules can be tested without Unreal:
+
+| Command | What it does |
+| :--- | :--- |
+| `g++ -std=c++20 -O2 -o engines/unreal/Tests/run engines/unreal/Tests/run.cpp` | Compiles the tests |
+| `engines/unreal/Tests/run shared/rules-cases.json` | Runs them |
+
 ### Measuring
 
 On a Windows PC, with nothing else running:
@@ -308,8 +317,8 @@ engines/
 ├── godot/     # logic/ has the rules, scenes/ shows them
 ├── renpy/     # game/logic/ has the rules, game/screens.rpy shows them
 ├── gamemaker/ # scripts/ has the rules, objects/ show them
-├── unity/     # 0.5
-└── unreal/    # 0.6
+├── unreal/    # Source/GameEngineArena/Logic/ has the rules, the rest shows them
+└── unity/     # 0.6
 ```
 
 The full reasoning is in the [design](docs/design.md), and the steps to the first engine are in the [plan for 0.2](docs/plans/0.2-godot.md).

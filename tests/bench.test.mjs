@@ -36,6 +36,6 @@ test('the README shows the current lines of code', () => {
   for (const [id, { source }] of Object.entries(JSON.parse(readFileSync('bench/engines.json', 'utf8')))) {
     const { name } = names.find((engine) => engine.id === id);
     const row = readme.split('\n').find((line) => line.startsWith(`| ${name} | `) && line.split('|').length === 9);
-    assert.ok(row?.endsWith(`| ${countEngine(source)} |`), `${name}: ${row}`);
+    assert.ok(row?.endsWith(`| ${countEngine(source).toLocaleString('en')} |`), `${name}: ${row}`);
   }
 });

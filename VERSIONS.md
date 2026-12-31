@@ -4,6 +4,7 @@ What each version of the project changed. What comes next is in the [roadmap](RE
 
 | Version | What changed |
 | :---: | :--- |
+| **0.5.0** | Playable Unreal Engine version, packaged and started on GitHub with Epic's own image |
 | **0.4.2** | The README is now a guide to choosing an engine, and the pictures name theirs |
 | **0.4.1** | The roadmap shows that the Unity and Unreal versions are written |
 | **0.4.0** | Playable GameMaker version, now before Unity because it can be built without waiting for a license |

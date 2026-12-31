@@ -14,8 +14,8 @@ Display order follows share of games released on Steam in 2024 (Video Game Insig
 
 | Rank | Engine | Language | Share | Build order |
 |---|---|---|---|---|
-| 1 | Unity | C# | 51% | 4 |
-| 2 | Unreal Engine 5 | C++ | 28% | 5 |
+| 1 | Unity | C# | 51% | 5 |
+| 2 | Unreal Engine 5 | C++ | 28% | 4 |
 | 3 | Godot 4 | GDScript | 5% | 1 |
 | 4 | GameMaker | GML | 4% | 3 |
 | 5 | Ren'Py | Python | 2% | 2 |
@@ -115,15 +115,15 @@ docs/          this design
 | Ren'Py | GitHub Actions | Nothing |
 | Unity | GitHub Actions | Unity license as a repository secret |
 | GameMaker | GitHub Actions, except the Windows package | GameMaker account for the Windows package |
-| Unreal | Owner's PC | Install Unreal, build, report errors |
+| Unreal | GitHub Actions for Linux, owner's PC for Windows | A GitHub token linked to Epic Games, as a repository secret |
 
 ## 10. Phases
 
 1. `shared/`, Godot version, measurement script, site with one row.
 2. Ren'Py version.
 3. GameMaker version. **First public comparison: three engines.**
-4. Unity version.
-5. Unreal version.
+4. Unreal version.
+5. Unity version.
 
 Each phase ends with a working, published state. An engine that is not finished shows as "Coming soon".
 
@@ -135,7 +135,7 @@ Each phase ends with a working, published state. An engine that is not finished 
 
 ## 12. Risks
 
-- **Unreal and GameMaker code cannot be run while it is written.** Expect several rounds of fixes on the owner's PC.
+- **Unreal and GameMaker code cannot be run while it is written.** Every try is a run on GitHub: about 25 minutes for Unreal.
 - **Unity Personal licensing in CI can be fragile.** Fallback: build on the owner's PC.
 - **Engine updates change results.** Versions are pinned, and every result names its version.
 
