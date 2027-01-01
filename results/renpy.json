@@ -1,0 +1,179 @@
+{
+  "engine": "renpy",
+  "version": "8.6.2",
+  "date": "2027-01-01",
+  "machine": {
+    "cpu": "Median of 3 machines with 2 processor cores",
+    "gpu": "None: Mesa draws on the processor",
+    "system": "Ubuntu on GitHub Actions"
+  },
+  "stressScore": 215,
+  "stressCounts": [
+    10,
+    13,
+    17,
+    22,
+    28,
+    35,
+    44,
+    55,
+    69,
+    87,
+    109,
+    137,
+    172,
+    215
+  ],
+  "stressFps": [
+    85,
+    85,
+    85,
+    85,
+    85,
+    85,
+    83,
+    84,
+    84,
+    76,
+    70,
+    62,
+    54,
+    51
+  ],
+  "packageBytes": 29153277,
+  "startupMs": 736,
+  "memoryBytes": 329815040,
+  "buildSeconds": 3,
+  "linesOfCode": 390,
+  "machines": [
+    {
+      "cpu": "AMD EPYC 9V45 96-Core Processor, 2 cores",
+      "stressScore": 215,
+      "stressRuns": [
+        215,
+        215,
+        215,
+        215,
+        172
+      ],
+      "stressCounts": [
+        10,
+        13,
+        17,
+        22,
+        28,
+        35,
+        44,
+        55,
+        69,
+        87,
+        109,
+        137,
+        172,
+        215
+      ],
+      "stressFps": [
+        85,
+        85,
+        85,
+        85,
+        87,
+        85,
+        83,
+        84,
+        84,
+        76,
+        70,
+        62,
+        54,
+        51
+      ]
+    },
+    {
+      "cpu": "AMD EPYC 9V45 96-Core Processor, 2 cores",
+      "stressScore": 269,
+      "stressRuns": [
+        269,
+        269,
+        269,
+        269,
+        269
+      ],
+      "stressCounts": [
+        10,
+        13,
+        17,
+        22,
+        28,
+        35,
+        44,
+        55,
+        69,
+        87,
+        109,
+        137,
+        172,
+        215,
+        269,
+        337
+      ],
+      "stressFps": [
+        85,
+        84,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        86,
+        85,
+        84,
+        83,
+        76,
+        67,
+        61,
+        49
+      ]
+    },
+    {
+      "cpu": "AMD EPYC 7763 64-Core Processor, 2 cores",
+      "stressScore": 109,
+      "stressRuns": [
+        109,
+        109,
+        109,
+        109,
+        109
+      ],
+      "stressCounts": [
+        10,
+        13,
+        17,
+        22,
+        28,
+        35,
+        44,
+        55,
+        69,
+        87,
+        109,
+        137
+      ],
+      "stressFps": [
+        86,
+        86,
+        84,
+        83,
+        85,
+        83,
+        78,
+        72,
+        67,
+        61,
+        54,
+        48
+      ]
+    }
+  ]
+}

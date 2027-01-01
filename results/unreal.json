@@ -1,0 +1,129 @@
+{
+  "engine": "unreal",
+  "version": "5.9",
+  "date": "2027-01-01",
+  "machine": {
+    "cpu": "Median of 3 machines with 2 processor cores",
+    "gpu": "None: Mesa draws on the processor",
+    "system": "Ubuntu on GitHub Actions"
+  },
+  "stressScore": 28,
+  "stressCounts": [
+    10,
+    13,
+    17,
+    22,
+    28,
+    35,
+    44,
+    55
+  ],
+  "stressFps": [
+    59,
+    60,
+    60,
+    60,
+    60,
+    59,
+    56,
+    52
+  ],
+  "packageBytes": 320037259,
+  "startupMs": 1054,
+  "memoryBytes": 519300096,
+  "buildSeconds": 1973,
+  "linesOfCode": 1166,
+  "machines": [
+    {
+      "cpu": "AMD EPYC 9V45 96-Core Processor, 2 cores",
+      "stressScore": 28,
+      "stressRuns": [
+        28,
+        17,
+        28,
+        28,
+        44
+      ],
+      "stressCounts": [
+        10,
+        13,
+        17,
+        22,
+        28,
+        35,
+        44,
+        55
+      ],
+      "stressFps": [
+        59,
+        60,
+        60,
+        60,
+        60,
+        59,
+        56,
+        52
+      ]
+    },
+    {
+      "cpu": "AMD EPYC 9V45 96-Core Processor, 2 cores",
+      "stressScore": 109,
+      "stressRuns": [
+        109,
+        109,
+        109,
+        109,
+        109
+      ],
+      "stressCounts": [
+        10,
+        13,
+        17,
+        22,
+        28,
+        35,
+        44,
+        55,
+        69,
+        87,
+        109,
+        137
+      ],
+      "stressFps": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        57,
+        54,
+        49
+      ]
+    },
+    {
+      "cpu": "AMD EPYC 7763 64-Core Processor, 2 cores",
+      "stressScore": 13,
+      "stressRuns": [
+        13,
+        13,
+        13,
+        13,
+        13
+      ],
+      "stressCounts": [
+        10,
+        13,
+        17
+      ],
+      "stressFps": [
+        55,
+        53,
+        52
+      ]
+    }
+  ]
+}

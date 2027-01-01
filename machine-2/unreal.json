@@ -1,0 +1,51 @@
+{
+  "engine": "unreal",
+  "version": "5.9",
+  "date": "2027-01-01",
+  "machine": {
+    "cpu": "AMD EPYC 9V45 96-Core Processor, 2 cores",
+    "gpu": "None: Mesa draws on the processor",
+    "system": "Ubuntu on GitHub Actions"
+  },
+  "stressScore": 109,
+  "stressRuns": [
+    109,
+    109,
+    109,
+    109,
+    109
+  ],
+  "stressCounts": [
+    10,
+    13,
+    17,
+    22,
+    28,
+    35,
+    44,
+    55,
+    69,
+    87,
+    109,
+    137
+  ],
+  "stressFps": [
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    57,
+    54,
+    49
+  ],
+  "packageBytes": 320037259,
+  "startupMs": 822,
+  "memoryBytes": 500573184,
+  "buildSeconds": 1973,
+  "linesOfCode": 1166
+}
