@@ -1,1 +1,333 @@
-PLACEHOLDER_WILL_FAIL
+<p align="center">
+  <img src="art/logo.svg" alt="" width="112">
+</p>
+
+<h1 align="center">Game Engine Arena</h1>
+
+<p align="center">
+  <a href="https://github.com/celikgumusdag/game-engine-arena/blob/main/package.json"><img src="docs/badges/version.svg" alt="Version"></a>
+  <a href="https://github.com/celikgumusdag/game-engine-arena/blob/main/VERSIONS.md"><img src="docs/badges/version-notes.svg" alt="Version notes"></a>
+</p>
+
+<p align="center">
+  A practical guide to choosing a game engine.<br>
+  The same small game, built in the five most popular engines, then compared.
+</p>
+
+<p align="center">
+  <a href="https://unity.com"><img src="docs/badges/unity.svg" alt="Unity version"></a>
+  <a href="https://www.unrealengine.com"><img src="docs/badges/unreal.svg" alt="Unreal Engine version"></a>
+  <a href="https://godotengine.org"><img src="docs/badges/godot.svg" alt="Godot version"></a>
+  <a href="https://gamemaker.io"><img src="docs/badges/gamemaker.svg" alt="GameMaker version"></a>
+  <a href="https://www.renpy.org"><img src="docs/badges/renpy.svg" alt="Ren'Py version"></a>
+</p>
+
+> **Status:** all five versions are playable and have [first results](#results). Those results come from a **CPU-only** machine (no graphics card). Testing on devices with real GPUs is still needed — you can [measure on your own](#measure-on-your-own-device).
+
+## Screenshots
+
+The games look the same on purpose. The name above each picture says which engine made it.
+
+<p align="center"><img src="docs/screenshots/unity.jpg" alt="Menu and finished game in Unity 6.7 LTS" width="640"></p>
+
+<p align="center"><img src="docs/screenshots/unreal.jpg" alt="Menu and finished game in Unreal Engine 5.9" width="640"></p>
+
+<p align="center"><img src="docs/screenshots/godot.jpg" alt="Menu and finished game in Godot 4.8" width="640"></p>
+
+<p align="center"><img src="docs/screenshots/gamemaker.jpg" alt="Menu and finished game in GameMaker 2026.0 LTS" width="640"></p>
+
+<p align="center"><img src="docs/screenshots/renpy.jpg" alt="Menu and finished game in Ren'Py 8.6.2" width="640"></p>
+
+### Stress test
+
+The same test in every engine, with the number of marks and the frames per second (fps) of the last finished step. These pictures come from short separate runs without a graphics card. The [results](#results) have the numbers to compare.
+
+<p align="center"><img src="docs/screenshots/unity-stress.jpg" alt="Stress test in Unity 6.7 LTS" width="640"></p>
+
+<p align="center"><img src="docs/screenshots/unreal-stress.jpg" alt="Stress test in Unreal Engine 5.9" width="640"></p>
+
+<p align="center"><img src="docs/screenshots/godot-stress.jpg" alt="Stress test in Godot 4.8" width="640"></p>
+
+<p align="center"><img src="docs/screenshots/gamemaker-stress.jpg" alt="Stress test in GameMaker 2026.0 LTS" width="640"></p>
+
+<p align="center"><img src="docs/screenshots/renpy-stress.jpg" alt="Stress test in Ren'Py 8.6.2" width="640"></p>
+
+## What this project is for
+
+**Game Engine Arena is a guide for people who are about to choose a game engine.** Choosing is hard: every engine promises the same things, most comparisons are lists of features or opinions, and you only notice what does not suit you after weeks of work.
+
+So we do that work first. We build the same game in every engine, write down what it took, measure the results, and turn all of it into advice you can check yourself.
+
+**Who it is for**
+
+- You want to make your first game and do not know where to start.
+- You know one engine and wonder whether another one would suit your next game better.
+- You are a developer who already knows a language, such as C#, C++ or Python, and wants to see what an engine looks like in it.
+- You choose tools for a team or a class and need more than opinions.
+
+**Questions it answers**
+
+| Question | Where the answer comes from |
+| :--- | :--- |
+| How much code does the same game need? | Lines counted by the same script |
+| What does the code look like? | Five complete versions, side by side in [`engines/`](engines) |
+| How large is the finished game, and how fast does it start? | The [measuring script](#measure-on-your-own-device); no results yet |
+| How many moving objects can it handle? | The [stress test](#the-stress-test) |
+| Can it be tested and built automatically? | Every version is tested on GitHub, or we say why not |
+| What does it cost? | The makers' own license pages |
+| What goes wrong along the way? | Our notes from [building each version](#what-building-it-taught-us) |
+
+**What it does not do**
+
+- It names no overall winner. The right engine depends on your game.
+- It does not test large 3D worlds, online play or teamwork. A small 2D game cannot say much about those.
+- It publishes no number without saying how it was measured.
+
+The game is Tic Tac Toe because everybody knows it, and because it is too small for one version to be a better game than another. What remains is the engine.
+
+## Which engine suits you
+
+This is the guide so far. It rests on what the engines are made for, their licenses, and our work with them. The [results](#results) do not change it yet: they were measured without a graphics card.
+
+| If you... | Look first at | Because |
+| :--- | :--- | :--- |
+| make your first game, and want it free without conditions | **Godot** | One small download, no account, and an easy language |
+| want to make 2D games and nothing else | **GameMaker** | Everything in it is about 2D |
+| tell a story with text, pictures and choices | **Ren'Py** | Dialogue, choices and saving are already there |
+| want a job in the industry, or know C# or Java | **Unity** | The most used engine, and C# |
+| want large 3D worlds with realistic graphics, or know C++ | **Unreal Engine** | It is built for exactly that |
+| only make something small in 2D | not **Unreal Engine** | You carry a very large engine for very little |
+
+### What it costs
+
+| Engine | To learn and try | To sell your game |
+| :--- | :--- | :--- |
+| Unity | Free | Free below $200,000 in revenue and funding in 12 months, a paid plan above it ([source](https://unity.com/products/unity-personal)) |
+| Unreal Engine | Free | Free up to $1 million in revenue per game, then 5% of what is above it ([source](https://www.unrealengine.com/license)) |
+| Godot | Free | Free, open source under the MIT license ([source](https://godotengine.org/license)) |
+| GameMaker | Free | $99.99 once for the version used here ([source](https://gamemaker.io/en/get)). From 2027, games made with its new GMRT runtime need no paid license, except on consoles ([report](https://www.creativebloq.com/news/gamemaker-will-let-indie-developers-sell-their-games-for-free-from-2027)) |
+| Ren'Py | Free | Free, open source ([source](https://www.renpy.org/doc/html/license.html)) |
+
+*Checked on 31 December 2026. Licenses change, so read the source before you decide.*
+
+## The engines
+
+| # | Engine | Version | Language | Steam share | Game jam share |
+| :---: | :--- | :--- | :--- | ---: | ---: |
+| 1 | [Unity](https://unity.com) | 6.7 LTS | C# | 51% | 34% |
+| 2 | [Unreal Engine](https://www.unrealengine.com) | 5.9 | C++ | 28% | 3% |
+| 3 | [Godot](https://godotengine.org) | 4.8 | GDScript | 5% | 47% |
+| 4 | [GameMaker](https://gamemaker.io) | 2026.0 LTS | GML | 4% | 5% |
+| 5 | [Ren'Py](https://www.renpy.org) | 8.6.2 | Python | 2% | – |
+
+*Steam share: games released on Steam in 2024, from Video Game Insights via [80 Level](https://80.lv/articles/less-than-10-of-games-released-on-steam-in-2024-were-made-with-proprierary-engines). Game jam share: entries in GMTK Game Jam 2026, via [Automaton](https://automaton-media.com/articles/newsjp/20260729-457225/). A dash means the source gives no number.*
+
+### Why these five
+
+They are the five most used engines among games released on Steam in 2024, leaving out engines that studios build for themselves. The order in the table is that ranking.
+
+- **Unity** is the most used engine, so it is the reference for the others.
+- **Unreal Engine** is second on Steam and known for large 3D games. A tiny 2D game shows what that power costs when you do not need it.
+- **Godot** is free, open source, and came first in GMTK Game Jam 2026.
+- **GameMaker** is made for 2D games and has its own language, so it should feel at home here.
+- **Ren'Py** is made for visual novels. It is the odd one out, and shows what happens when a specialized engine does a different job.
+
+They also bring five different languages, from C++ to Python.
+
+### Why not the others
+
+| Left out | Reason |
+| :--- | :--- |
+| Construct | Built around visual events instead of code, and desktop export needs a paid plan |
+| RPG Maker | Paid, and made for one kind of game |
+| Phaser, PixiJS, Three.js | Browser libraries and frameworks, which would need a comparison of their own |
+| Studios' own engines | Not available to everyone |
+
+### Which versions
+
+Each engine uses its newest stable release at the start of the project, or the newest long-term support (LTS) release where the engine offers one. [`engines.json`](engines.json) holds the versions. They stay fixed until all five games are measured, and every result names the version it was measured with.
+
+## What building it taught us
+
+Notes from making each version. They are first impressions of one small project, not a final judgment.
+
+| Engine | Went well | Watch out |
+| :--- | :--- | :--- |
+| **Godot** | No account or license. Building and testing work from the command line, for Windows and browsers alike. | A fixed list with typed inner lists was read wrongly without an error. Only our tests noticed. |
+| **GameMaker** | The code is short and direct. Its command line builds the browser version and runs the tests without an account. | A Windows package needs an account. A Linux package does not, but it still needs OpenSSL 1.0, which current systems no longer have. Common names such as `score` are already taken by the engine. |
+| **Ren'Py** | The rules are plain Python and can be tested without the engine. Menus take only a few lines. | It is made for stories: moving marks and the winning line needed code of their own. A button that returns a value closes the screen. |
+| **Unity** | The code is ordinary C#, which also feels familiar if you know Java. It ran correctly the first time on Linux, in browsers and at phone size. | Every build needs an account and a license, even a free one. The commands that get it without Unity Hub are not documented by Unity. |
+| **Unreal Engine** | The rules are standard C++ and can be tested without the engine. The whole game compiled the first time. | The engine is a 25 GB download even in Epic's smallest Linux image, and packaging this tiny game took over 7 minutes. It needs about three times the code of Godot, GameMaker and Ren'Py. Plain 2D colors come out wrong until exposure and tone mapping are off, and the switches that worked while testing were ignored in the release build. |
+
+## The game
+
+Every version has the same features:
+
+- **Two players**, or against the computer on **Easy** (random moves) or **Hard** (never loses).
+- **Mouse, touch and keyboard**, with keys 1 to 9 for the squares.
+- **The same look**: shared images, colors, sizes and animation times.
+- **The same opponent**: on Hard, every engine picks the same move for the same board. All 4,520 boards on which a move is possible are tested.
+
+### The stress test
+
+Tic Tac Toe runs smoothly everywhere, so it says little about speed. The stress test does:
+
+1. Start with a fixed number of moving, spinning X and O marks (currently 50). The first second is a warm-up and does not count.
+2. Every 2 seconds, collect frame times.
+3. If the 95th-percentile frame time is still under 20 ms (i.e. still ≥ 50 fps for almost all frames), increase the mark count by 25 % and continue.
+4. Stop at the first step that fails the 20 ms rule.
+
+The **score** is the highest mark count that still passed, taken as the median of 5 independent runs.  
+No engine receives special tuning: every mark is a separate object, vertical sync is off, and the frame-rate cap is 60.
+
+On a machine without a graphics card a high starting count can already be too much for some engines (they receive score 0). That is expected; the fps column and the raw logs still show what happened.
+
+## What gets measured
+
+| Metric | How |
+| :--- | :--- |
+| Stress score | The stress test above |
+| Package size | Zipped Windows release build |
+| Startup time | From starting the program until the menu can be used, median of 5 |
+| Memory | After 10 seconds on the menu |
+| Build time | A clean release build |
+| Lines of code | Hand-written source, without tests, comments, blank lines and scene files |
+| License | Cost and main conditions, with a source and date |
+
+All results that are compared come from the same machine. There is no overall winner: each metric stands on its own, because the right engine depends on what you are making.
+
+### Results
+
+> [!IMPORTANT]
+> **These results were measured on a machine without a graphics card** (GitHub Actions Linux, 2 CPU cores, software rendering via Mesa/llvmpipe).  
+> They show how the engines behave when the **CPU alone** has to draw every frame. On a normal PC or phone with a GPU the numbers will be much higher and the ranking can change.  
+> See [Measure on your own device](#measure-on-your-own-device) to contribute results from real hardware.
+
+All five games ran one after another on the same machine on 31 December 2026.
+
+| Engine | Stress score | Package size | Startup | Memory | Build time | Lines of code |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Unity | 247 | – | – | – | – | 662 |
+| Unreal Engine | 0 | – | – | – | – | 1,133 |
+| Godot | 247 | – | – | – | – | 361 |
+| GameMaker | 484 | – | – | – | – | 371 |
+| Ren'Py | 0 | – | – | – | – | 383 |
+
+A dash means not measured yet: package size, startup, memory and build time come from the [Windows measuring script](#measure-on-your-own-device).
+
+#### Why some scores are 0
+
+The stress test started at **100 moving marks**. If even that first step already fails the smoothness rule (95th-percentile frame time ≥ 20 ms), the score is recorded as **0**.
+
+- **Unreal Engine** reached only ~5 fps with 100 marks on this CPU-only machine. It is built for GPU-heavy 3D work; without a graphics card it has almost no chance.
+- **Ren'Py** averaged ~42 fps with 100 marks, but the slowest 5 % of frames still exceeded the 20 ms limit, so the step failed and the score became 0.
+
+This is expected behaviour on pure software rendering. It does **not** mean the engines are broken. On a machine with a GPU both should score well above 0.
+
+The starting count has since been lowered to **50** (see `shared/theme.json`) so that future runs on weak machines are more likely to produce a non-zero score.
+
+#### Frames per second (last run)
+
+| Engine | fps with 100 marks | fps with 247 marks | Where the last run stopped |
+| :--- | :---: | :---: | :--- |
+| Unity | 60 | 58 | 49 fps with 309 marks |
+| Unreal Engine | 5 | – | failed at 100 marks |
+| Godot | 60 | 60 | 56 fps with 309 marks |
+| GameMaker | 60 | 60 | 51 fps with 605 marks |
+| Ren'Py | 42 | – | failed at 100 marks |
+
+How to read this:
+
+- The hard limit is 60 fps (vsync off). 60 means "still comfortable".
+- The **score** is the median of 5 independent runs of the highest mark count that still passed.
+- A score of **0** only means the *first* step already failed. Always look at the fps column as well.
+- **With a graphics card the order can reverse.** Unreal Engine in particular is expected to climb a lot once a real GPU is present.
+- The CI machine is shared, so small run-to-run differences (one growth step) are normal.
+
+Every raw step of every engine is stored in [`results/`](results). To repeat the whole comparison, start the workflow **Compare** on the Actions page.
+
+## Measure on your own device
+
+**Results from different devices with graphics cards are what this comparison still needs:** a desktop PC, a laptop, an older machine. The order above may well be different there.
+
+The script works on Windows. Its steps have run on GitHub's Windows machines for Godot and Ren'Py only; Unity, Unreal Engine and GameMaker have not been measured on Windows yet, so you may be the first.
+
+1. Install [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 24.
+2. Install the engines you want to measure, in the versions from [the table above](#the-engines). One engine is already useful, but compare only engines measured on the same device.
+
+   | Engine | What to install |
+   | :--- | :--- |
+   | **Godot** | The editor, named `godot.exe` on your PATH, and its export templates (**Editor > Manage Export Templates**) |
+   | **Ren'Py** | The Ren'Py SDK |
+   | **Unity** | Unity Hub, sign in with your account, then editor 6000.7.1f1 with **Windows Build Support** |
+   | **Unreal Engine** | Epic Games Launcher, Unreal Engine 5.9, and Visual Studio with **Game development with C++** |
+   | **GameMaker** | `npm install --global @gamemaker/gm-cli`, then `gm-cli login` with a free account |
+
+3. Get the project and open PowerShell in it:
+
+   ```powershell
+   git clone https://github.com/celikgumusdag/game-engine-arena.git
+   cd game-engine-arena
+   npm install
+   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+   ```
+
+4. Close other programs, plug in a laptop, and run one line per engine. Change the paths to where you installed them, and `my-pc` to a name for your device:
+
+   ```powershell
+   .\bench\measure.ps1 godot -Results results\\devices\\my-pc
+   .\bench\measure.ps1 renpy -Results results\\devices\\my-pc -Command 'C:\\renpy\\renpy.exe'
+   .\bench\measure.ps1 unity -Results results\\devices\\my-pc -Command 'C:\\Program Files\\Unity\\Hub\\Editor\\6000.7.1f1\\Editor\\Unity.exe'
+   .\bench\measure.ps1 unreal -Results results\\devices\\my-pc -Command 'C:\\Program Files\\Epic Games\\UE_5.9\\Engine\\Build\\BatchFiles\\RunUAT.bat'
+   .\bench\measure.ps1 gamemaker -Results results\\devices\\my-pc
+   ```
+
+   Each line builds the game, measures it and writes one file with your processor and graphics card in it. The stress test opens the game by itself: do not touch the PC until it is done.
+
+5. Share the folder `results/devices/my-pc` in a pull request. If a step fails, send the lines with the error instead.
+
+## Roadmap
+
+The engines that need the least setup come first. Each step ends with something that works.
+
+| Version | What it brings | Status |
+| :---: | :--- | :--- |
+| **0.1** | Design, engine choice and plan | Done |
+| **0.2** | Shared rules and images, **Godot** version, stress test, measuring script | Done |
+| **0.3** | **Ren'Py** version | Done |
+| **0.4** | **GameMaker** version | Done |
+| **0.5** | **Unreal Engine** version | Done |
+| **0.6** | **Unity** version | Done |
+| **0.7** | Frames per second in every stress test, and a trial run of all five engines on one machine | Done |
+| **1.0** | First results: all five engines measured on the same machine, without a graphics card | Done |
+| **Next** | Results from different devices with graphics cards, including package size, startup, memory and build time | Help wanted |
+
+[VERSIONS.md](VERSIONS.md) lists what each version changed.
+
+## Local development
+
+See [REQUIREMENTS.md](REQUIREMENTS.md) for everything you need, engine by engine.
+
+```bash
+git clone https://github.com/celikgumusdag/game-engine-arena.git
+cd game-engine-arena
+npm install
+```
+
+| Command | What it does |
+| :--- | :--- |
+| `npm test` | Tests the scripts and shared files, and checks the engine versions in this README |
+| `npm run shared` | Remakes the rules cases and images, and copies the shared files to every engine |
+| `npm run site` | Puts the comparison page and the built games in `dist/` |
+| `npm run badges` | Redraws the badges from `package.json` and `engines.json` |
+| `npm run bump minor` | Raises the version; every commit raises the last digit by itself |
+
+### Godot
+
+Put Godot 4.8 on your PATH as `godot`, or open `engines/godot` in the editor.
+
+| Command | What it does |
+| :--- | :--- |
+| `godot --headless --path engines/godot --import` | Prepares the project, needed once |
+| `godot --path engines/godot` | Starts the game |
+| `godot --headless --path engines/godot --script tests/run.gd` | Runs the tests |
