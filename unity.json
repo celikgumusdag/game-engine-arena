@@ -1,0 +1,63 @@
+{
+  "engine": "unity",
+  "version": "6.7",
+  "date": "2027-01-01",
+  "machine": {
+    "cpu": "AMD EPYC 9V45 96-Core Processor, 2 cores",
+    "gpu": "None: Mesa draws on the processor",
+    "system": "Ubuntu on GitHub Actions"
+  },
+  "stressScore": 422,
+  "stressRuns": [
+    422,
+    422,
+    422,
+    422,
+    422
+  ],
+  "stressCounts": [
+    10,
+    13,
+    17,
+    22,
+    28,
+    35,
+    44,
+    55,
+    69,
+    87,
+    109,
+    137,
+    172,
+    215,
+    269,
+    337,
+    422,
+    528
+  ],
+  "stressFps": [
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    57,
+    50
+  ],
+  "packageBytes": 34797648,
+  "startupMs": 2417,
+  "memoryBytes": 246080512,
+  "buildSeconds": 122,
+  "linesOfCode": 668
+}
