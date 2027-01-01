@@ -275,11 +275,11 @@ The script works on Windows. Its steps have run on GitHub's Windows machines for
 4. Close other programs, plug in a laptop, and run one line per engine. Change the paths to where you installed them, and `my-pc` to a name for your device:
 
    ```powershell
-   .\bench\measure.ps1 godot -Results results\\devices\\my-pc
-   .\bench\measure.ps1 renpy -Results results\\devices\\my-pc -Command 'C:\\renpy\\renpy.exe'
-   .\bench\measure.ps1 unity -Results results\\devices\\my-pc -Command 'C:\\Program Files\\Unity\\Hub\\Editor\\6000.7.1f1\\Editor\\Unity.exe'
-   .\bench\measure.ps1 unreal -Results results\\devices\\my-pc -Command 'C:\\Program Files\\Epic Games\\UE_5.9\\Engine\\Build\\BatchFiles\\RunUAT.bat'
-   .\bench\measure.ps1 gamemaker -Results results\\devices\\my-pc
+   .\bench\measure.ps1 godot -Results results\devices\my-pc
+   .\bench\measure.ps1 renpy -Results results\devices\my-pc -Command 'C:\renpy\renpy.exe'
+   .\bench\measure.ps1 unity -Results results\devices\my-pc -Command 'C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Unity.exe'
+   .\bench\measure.ps1 unreal -Results results\devices\my-pc -Command 'C:\Program Files\Epic Games\UE_5.9\Engine\Build\BatchFiles\RunUAT.bat'
+   .\bench\measure.ps1 gamemaker -Results results\devices\my-pc
    ```
 
    Each line builds the game, measures it and writes one file with your processor and graphics card in it. The stress test opens the game by itself: do not touch the PC until it is done.
@@ -331,3 +331,121 @@ Put Godot 4.8 on your PATH as `godot`, or open `engines/godot` in the editor.
 | `godot --headless --path engines/godot --import` | Prepares the project, needed once |
 | `godot --path engines/godot` | Starts the game |
 | `godot --headless --path engines/godot --script tests/run.gd` | Runs the tests |
+| `godot --headless --path engines/godot --export-release Web` | Makes the browser version in `build/` (create `build/godot/web` first) |
+
+### Ren'Py
+
+`renpy` stands for `renpy.sh` or `renpy.exe` in the Ren'Py SDK. You can also open `engines/renpy` in its launcher.
+
+| Command | What it does |
+| :--- | :--- |
+| `renpy engines/renpy` | Starts the game |
+| `renpy engines/renpy lint` | Checks the scripts |
+| `python3 -m unittest discover engines/renpy/tests` | Runs the tests, without Ren'Py |
+
+### GameMaker
+
+Open `engines/gamemaker/game-engine-arena.yyp` in GameMaker, or use its command line in `engines/gamemaker` after `npm install --global @gamemaker/gm-cli`.
+
+| Command | What it does |
+| :--- | :--- |
+| `gm-cli run --target windows` | Starts the game |
+| `gm-cli run --target windows --config Test` | Runs the tests and prints the result |
+| `gm-cli package --target operagx -o web.zip` | Makes the browser version |
+
+### Unreal Engine
+
+Open `engines/unreal/GameEngineArena.uproject`, or follow [its own page](engines/unreal/README.md) to build it on Windows. The rules can be tested without Unreal:
+
+| Command | What it does |
+| :--- | :--- |
+| `g++ -std=c++20 -O2 -o engines/unreal/Tests/run engines/unreal/Tests/run.cpp` | Compiles the tests |
+| `engines/unreal/Tests/run shared/rules-cases.json` | Runs them |
+
+### Unity
+
+Open `engines/unity` in Unity 6000.7.1f1 and press Play. [Its own page](engines/unity/README.md) has more. The rules can be tested without Unity:
+
+| Command | What it does |
+| :--- | :--- |
+| `dotnet run --project engines/unity/Tests~/Logic -- shared/rules-cases.json` | Runs the tests |
+
+### Building Unity and Unreal Engine on GitHub
+
+These two engines need an account. The workflows read it from repository secrets, so nobody has to install an editor of many gigabytes. No secret is stored in this repository: in your own copy, you add your own under **Settings > Secrets and variables > Actions**.
+
+| Secret | Used by | How to get it |
+| :--- | :--- | :--- |
+| `UNITY_EMAIL` | **Unity** | The e-mail address of your Unity account |
+| `UNITY_PASSWORD` | **Unity** | The password of that account. An account that signs in with Apple or Google needs a password too, and two-step sign-in must be off. A separate account for this is safest |
+| `EPIC_GHCR_TOKEN` | **Unreal build** | Link your GitHub account to Epic Games at [unrealengine.com](https://www.unrealengine.com/account/connections) and accept the invitation to the EpicGames organization. Then make a [classic token](https://github.com/settings/tokens/new?scopes=read:packages&description=Unreal%20image) with only `read:packages` |
+
+Then open **Actions**, choose the workflow and press **Run workflow**. Unity takes about 20 minutes and Unreal Engine about 25. The Unity build gets a free Personal license for as long as it runs, so its [terms](https://unity.com/legal) apply to you.
+
+**The same Unity build on your own computer** needs only Docker. Put the two values in your shell, never in a file of this project:
+
+```bash
+read -r  -p "Unity e-mail: "  UNITY_EMAIL
+read -rs -p "Unity password: " UNITY_PASSWORD
+export UNITY_EMAIL UNITY_PASSWORD
+docker run --rm --shm-size=2g --env UNITY_EMAIL --env UNITY_PASSWORD --volume "$PWD:/repo" \
+  unityci/editor:ubuntu-6000.7.1f1-webgl-4 bash /repo/.github/actions/unity/build.sh WebGL:Web
+```
+
+For Windows and Linux programs, use the image `ubuntu-6000.7.1f1-windows-mono-4` with `StandaloneWindows64:Windows StandaloneLinux64:Linux`. The result is in `build/unity/`.
+
+### Measuring
+
+See [Measure on your own device](#measure-on-your-own-device). The comparison page shows the files directly in `results/`.
+
+## Architecture
+
+Each engine gets its own native project, written the way that engine expects. They share test cases, images and a font, not code. Every engine carries an exact copy of the shared files, because it can only package what is inside its own project. A shared code library would mean less work, but it would hide the differences this project is about.
+
+```mermaid
+flowchart LR
+  shared["shared/<br>rules cases, theme, images"] --> unity["Unity<br>C#"]
+  shared --> unreal["Unreal Engine<br>C++"]
+  shared --> godot["Godot<br>GDScript"]
+  shared --> gamemaker["GameMaker<br>GML"]
+  shared --> renpy["Ren'Py<br>Python"]
+  unity --> bench["bench/<br>same machine, same test"]
+  unreal --> bench
+  godot --> bench
+  gamemaker --> bench
+  renpy --> bench
+  bench --> results["results/"]
+  results --> site["Comparison page"]
+```
+
+### Project structure
+
+Folders marked with a version arrive with it.
+
+```text
+art/           # Logo
+bench/         # Measuring scripts and how to build each engine
+docs/          # Design, plans, badges, screenshots
+results/       # One file of measurements per engine, and devices/ for more devices
+scripts/       # Shared files, comparison page, versions, badges
+shared/        # Rules cases, look, font and images used by every engine
+site/          # Comparison page
+tests/         # Tests for the scripts and shared files
+engines.json   # The engines and their versions
+engines/
+├── godot/     # logic/ has the rules, scenes/ shows them
+├── renpy/     # game/logic/ has the rules, game/screens.rpy shows them
+├── gamemaker/ # scripts/ has the rules, objects/ show them
+├── unreal/    # Source/GameEngineArena/Logic/ has the rules, the rest shows them
+└── unity/     # Assets/Scripts/Logic/ has the rules, Assets/Scripts/App/ shows them
+```
+
+The full reasoning is in the [design](docs/design.md), and the steps to the first engine are in the [plan for 0.2](docs/plans/0.2-godot.md).
+
+## Support
+
+<p align="center">Did this help you choose? You can support the project.</p>
+
+<p align="center">
+  <a href="https://github.com/sponsors/celikgumusdag"><img src="docs/sponsor.svg" alt="Sponsor me" width="180"></a>
+</p>
