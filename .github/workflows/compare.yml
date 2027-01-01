@@ -16,6 +16,7 @@ jobs:
           key: unreal-package-${{ hashFiles('engines/unreal/Source/**', 'engines/unreal/Config/**', 'engines/unreal/Content/**', 'engines/unreal/*.uproject') }}-shipping-es31
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb openbox imagemagick mesa-vulkan-drivers libvulkan1 > /dev/null
       - run: |
+          set +e
           lscpu | grep 'Model name'
           export ARENA_OUTPUT=/tmp/arena ARENA_MODE=stress DISPLAY=:9
           mkdir -p $ARENA_OUTPUT /tmp/shots
@@ -28,8 +29,8 @@ jobs:
             name=$1; args=$2; shift 2
             rm -f $ARENA_OUTPUT/*
             { echo '[SystemSettings]'; printf '%s\n' "$@"; } > $ini/Engine.ini
-            timeout 200 $bin GameEngineArena -AllowCPUDevices -featureleveles31 -nosound -unattended $args > /tmp/log 2>&1 &
-            p=$!; sleep 15
+            timeout 400 $bin GameEngineArena -AllowCPUDevices -featureleveles31 -nosound -unattended $args > /tmp/log 2>&1 &
+            p=$!; sleep 50
             pid=$(pgrep -f GameEngineArena-Linux-Shipping | tail -1)
             a=$(ps -T -p $pid -o comm=,cputimes= | awk '{t=$NF; $NF=""; s[$0]+=t} END {for (k in s) if (s[k]>1) printf "%s:%d ", k, s[k]}')
             import -window root /tmp/shots/$name.png
@@ -37,18 +38,9 @@ jobs:
             echo "RESULT $name $(cat $ARENA_OUTPUT/stress.json 2>/dev/null || echo none) | $a"
           }
           try base ""
-          try occ "" r.HZBOcclusion=0 r.AllowOcclusionQueries=0 r.Mobile.AllowSoftwareOcclusion=0 r.Mobile.EarlyZPass=0 r.EarlyZPass=0
-          try sky "" r.SkyAtmosphere=0 r.VolumetricCloud=0 r.Fog=0 r.LightFunctionQuality=0 r.ShadowQuality=0 r.LightShaftQuality=0 r.DistortionQuality=0 r.Decal.Quality=0 fx.Niagara.AllowGPUParticles=0 r.MobileContentScaleFactor=1
-          try nolag "" r.OneFrameThreadLag=0
-          try rhithread "" r.RHIThread.Enable=0 r.RHICmdBypass=0
-          try norhithread "-norhithread"
-          try norender "-onethread"
-          try gtsync "" r.GTSyncType=0 rhi.SyncInterval=0 r.Vulkan.CpuReadSyncSwapchain=0
-          try slate "" Slate.GlobalInvalidation=1 Slate.EnableGlobalInvalidation=1
-          try half "" r.ScreenPercentage=50
-          LP_NUM_THREADS=1 try lp1 ""
-          LP_NUM_THREADS=0 try lp0 ""
-          try base2 ""
+          try nopso "" r.PSOPrecaching=0
+          try nopsoocc "" r.PSOPrecaching=0 r.HZBOcclusion=0 r.AllowOcclusionQueries=0
+          try nopso2 "" r.PSOPrecaching=0
       - if: always()
         run: |
           mkdir -p /tmp/shots && cd /tmp/shots && git init -q && git checkout -q -b try-shots && git add -A
