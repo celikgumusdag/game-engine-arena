@@ -4,6 +4,7 @@ What each version of the project changed. What comes next is in the [roadmap](RE
 
 | Version | What changed |
 | :---: | :--- |
+| **1.2.0** | Results of seven machines instead of one, with a chart and the range of every score. One machine gave Unreal Engine anything from 0 to 109 |
 | **1.1.0** | The stress test starts with 10 marks and repeats a failed step, so that every engine gets a real score. Unreal Engine draws its marks in measurements again and runs without unused 3D features. Package size, startup, memory and build time for all five |
 | **1.0.0** | First results for all five engines, measured without a graphics card, and steps to measure on your own device |
 | **0.7.0** | The stress test shows frames per second, all five engines are compared in a trial run, and the README has larger pictures of each engine |

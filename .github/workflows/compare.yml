@@ -1,7 +1,7 @@
 name: Compare
 
-# Measures all five engines on one machine and makes their pictures. This machine has
-# no graphics card, so the processor draws everything: see "Results" in the README.
+# Measures all five engines on seven machines, one after another on each, and takes the median.
+# These machines have no graphics card, so the processor draws everything: see "Results" in the README.
 on:
   workflow_dispatch:
 
@@ -21,6 +21,10 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -77,8 +81,28 @@ jobs:
           LD_LIBRARY_PATH=$PWD/build/gamemaker/old/usr/lib/x86_64-linux-gnu ldd build/gamemaker/linux/game_engine_arena | grep 'not found' || true
       - name: Play
         run: bash bench/compare.sh
-      - if: always()
-        run: |
-          mkdir -p /tmp/shots && cd /tmp/shots && git init -q && git checkout -q -b try-shots && git add -A
+      - uses: actions/upload-artifact@v4
+        with:
+          name: machine-${{ matrix.machine }}
+          path: /tmp/shots
+          retention-days: 3
+
+  combine:
+    needs: compare
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: machine-*
+          path: /tmp/shots
+      - run: node bench/combine.mjs /tmp/shots /tmp/shots/results
+      # The results and pictures, to look at before they go to results/.
+      - run: |
+          cd /tmp/shots && git init -q && git checkout -q -b try-shots && git add -A
           git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -q --allow-empty -m shots
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" try-shots

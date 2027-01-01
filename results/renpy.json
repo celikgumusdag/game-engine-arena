@@ -3,18 +3,11 @@
   "version": "8.6.2",
   "date": "2027-01-01",
   "machine": {
-    "cpu": "AMD EPYC 9V74 80-Core Processor, 2 cores",
+    "cpu": "Median of 7 machines with 2 processor cores",
     "gpu": "None: Mesa draws on the processor",
     "system": "Ubuntu on GitHub Actions"
   },
   "stressScore": 137,
-  "stressRuns": [
-    137,
-    137,
-    137,
-    137,
-    137
-  ],
   "stressCounts": [
     10,
     13,
@@ -31,23 +24,318 @@
     172
   ],
   "stressFps": [
+    85,
+    85,
     84,
-    87,
     83,
+    85,
     83,
-    87,
     84,
-    84,
-    78,
-    73,
+    80,
+    74,
     67,
     61,
-    54,
+    53,
     46
   ],
-  "packageBytes": 29153261,
-  "startupMs": 1081,
-  "memoryBytes": 329746432,
+  "packageBytes": 29153269,
+  "startupMs": 945,
+  "memoryBytes": 329603072,
   "buildSeconds": 4,
-  "linesOfCode": 390
+  "linesOfCode": 390,
+  "machines": [
+    {
+      "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, 2 cores",
+      "stressScore": 69,
+      "stressRuns": [
+        69,
+        69,
+        69,
+        69,
+        69
+      ],
+      "stressCounts": [
+        10,
+        13,
+        17,
+        22,
+        28,
+        35,
+        44,
+        55,
+        69,
+        87
+      ],
+      "stressFps": [
+        81,
+        78,
+        76,
+        74,
+        70,
+        67,
+        63,
+        60,
+        56,
+        50
+      ]
+    },
+    {
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C, 2 cores",
+      "stressScore": 109,
+      "stressRuns": [
+        109,
+        109,
+        109,
+        109,
+        109
+      ],
+      "stressCounts": [
+        10,
+        13,
+        17,
+        22,
+        28,
+        35,
+        44,
+        55,
+        69,
+        87,
+        109,
+        137
+      ],
+      "stressFps": [
+        87,
+        85,
+        82,
+        83,
+        83,
+        78,
+        74,
+        71,
+        65,
+        59,
+        54,
+        48
+      ]
+    },
+    {
+      "cpu": "AMD EPYC 9V45 96-Core Processor, 2 cores",
+      "stressScore": 215,
+      "stressRuns": [
+        215,
+        215,
+        269,
+        215,
+        269
+      ],
+      "stressCounts": [
+        10,
+        13,
+        17,
+        22,
+        28,
+        35,
+        44,
+        55,
+        69,
+        87,
+        109,
+        137,
+        172,
+        215,
+        269,
+        337
+      ],
+      "stressFps": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        84,
+        85,
+        84,
+        85,
+        82,
+        69,
+        59,
+        46
+      ]
+    },
+    {
+      "cpu": "AMD EPYC 9V74 80-Core Processor, 2 cores",
+      "stressScore": 215,
+      "stressRuns": [
+        215,
+        215,
+        215,
+        215,
+        215
+      ],
+      "stressCounts": [
+        10,
+        13,
+        17,
+        22,
+        28,
+        35,
+        44,
+        55,
+        69,
+        87,
+        109,
+        137,
+        172,
+        215,
+        269
+      ],
+      "stressFps": [
+        89,
+        85,
+        84,
+        83,
+        88,
+        84,
+        84,
+        84,
+        84,
+        87,
+        78,
+        69,
+        61,
+        53,
+        45
+      ]
+    },
+    {
+      "cpu": "AMD EPYC 7763 64-Core Processor, 2 cores",
+      "stressScore": 137,
+      "stressRuns": [
+        137,
+        137,
+        137,
+        137,
+        137
+      ],
+      "stressCounts": [
+        10,
+        13,
+        17,
+        22,
+        28,
+        35,
+        44,
+        55,
+        69,
+        87,
+        109,
+        137,
+        172
+      ],
+      "stressFps": [
+        84,
+        86,
+        84,
+        83,
+        87,
+        83,
+        86,
+        80,
+        74,
+        67,
+        61,
+        53,
+        46
+      ]
+    },
+    {
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C, 2 cores",
+      "stressScore": 109,
+      "stressRuns": [
+        109,
+        109,
+        109,
+        109,
+        109
+      ],
+      "stressCounts": [
+        10,
+        13,
+        17,
+        22,
+        28,
+        35,
+        44,
+        55,
+        69,
+        87,
+        109,
+        137
+      ],
+      "stressFps": [
+        86,
+        86,
+        84,
+        85,
+        83,
+        75,
+        75,
+        70,
+        65,
+        60,
+        54,
+        48
+      ]
+    },
+    {
+      "cpu": "AMD EPYC 9V45 96-Core Processor, 2 cores",
+      "stressScore": 215,
+      "stressRuns": [
+        215,
+        215,
+        215,
+        269,
+        269
+      ],
+      "stressCounts": [
+        10,
+        13,
+        17,
+        22,
+        28,
+        35,
+        44,
+        55,
+        69,
+        87,
+        109,
+        137,
+        172,
+        215,
+        269,
+        337
+      ],
+      "stressFps": [
+        85,
+        85,
+        85,
+        86,
+        86,
+        85,
+        86,
+        84,
+        85,
+        84,
+        85,
+        84,
+        71,
+        64,
+        56,
+        46
+      ]
+    }
+  ]
 }
