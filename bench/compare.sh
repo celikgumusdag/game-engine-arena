@@ -1,48 +1,88 @@
 #!/usr/bin/env bash
-# Runs the stress test of every engine that is built for Linux, one after another, on a screen that
-# only exists in memory. Pictures go to /tmp/shots, results to /tmp/shots/<engine>.json.
+# Measures every engine that is built for Linux, one after another, on a screen that only exists in
+# memory: package size, startup, memory and the stress test. Pictures and results go to /tmp/shots.
+# The build time comes from build/<engine>/seconds.txt, which the workflow writes.
 set -u
 shots=/tmp/shots
 mkdir -p "$shots"
-# GameMaker packs its game in one file that otherwise wants to be mounted.
-export DISPLAY=:9 APPIMAGE_EXTRACT_AND_RUN=1
+export DISPLAY=:9
 Xvfb :9 -screen 0 1600x900x24 > /dev/null 2>&1 &
 sleep 2
 openbox > /dev/null 2>&1 &
 sleep 1
 lscpu | grep -E 'Model name|^CPU\(s\)' | tee "$shots/machine.txt"
 
-# compare <engine> <seconds to start> <program> [arguments]
+# Starts the game in a process group of its own, so that everything it starts can be stopped too.
+start() {
+  setsid "$@" > "/tmp/$engine.log" 2>&1 &
+  game=$!
+}
+stop() {
+  kill -KILL -- "-$game" 2> /dev/null
+  wait "$game" 2> /dev/null
+  sleep 1
+}
+
+# compare <engine> <seconds to start> <folder of the package> <program> [arguments]
 compare() {
-  local engine=$1 wait=$2 X=0 Y=0
-  shift 2
-  if [ ! -e "$1" ]; then echo "$engine: not built"; return; fi
+  engine=$1
+  local wait=$2 package=$3 X=0 Y=0 ready startups=() memory=0 begin
+  shift 3
+  if [ ! -e "$1" ]; then echo "RESULT $engine not built: $1"; return; fi
   chmod +x "$1"
-  "$@" > "/tmp/$engine.log" 2>&1 &
+  export ARENA_OUTPUT=/tmp/arena-$engine
+  rm -rf "$ARENA_OUTPUT" "/tmp/$engine.zip"; mkdir -p "$ARENA_OUTPUT"
+  ready=$ARENA_OUTPUT/ready.json
+  (cd "$package" && zip -qr "/tmp/$engine.zip" .)
+
+  start "$@"
   sleep "$wait"
   eval "$(xdotool getactivewindow getwindowgeometry --shell)"
   xdotool mousemove $((X + 640)) $((Y + 594))
   sleep 1
   xdotool mousedown 1; sleep 0.3; xdotool mouseup 1
-  sleep 7
+  sleep 30
   import -window root "$shots/$engine-stress.png"
-  kill $! 2> /dev/null; pkill -f "$(basename "$1")"; sleep 3
+  stop
 
-  export ARENA_OUTPUT=/tmp/arena-$engine
-  mkdir -p "$ARENA_OUTPUT"
-  ARENA_MODE=stress timeout 600 "$@" > "/tmp/$engine.log" 2>&1
+  export ARENA_MODE=ready
+  for run in 1 2 3 4 5; do
+    rm -f "$ready"
+    begin=$(date +%s%3N)
+    start "$@"
+    until [ -s "$ready" ] || [ $(($(date +%s%3N) - begin)) -gt 120000 ]; do sleep 0.005; done
+    startups+=($(($(date +%s%3N) - begin)))
+    if [ "$run" = 5 ]; then
+      sleep 10
+      # Shared pages count once, however many processes the game has.
+      for process in $(pgrep -g "$game"); do
+        memory=$((memory + $(awk '/^Pss:/ { print $2 }' "/proc/$process/smaps_rollup") * 1024))
+      done
+    fi
+    stop
+  done
+
+  export ARENA_MODE=stress
+  timeout 900 "$@" > "/tmp/$engine.log" 2>&1
+  unset ARENA_MODE
   if [ -s "$ARENA_OUTPUT/stress.json" ]; then
-    cp "$ARENA_OUTPUT/stress.json" "$shots/$engine.json"
-    echo "RESULT $engine $(cat "$shots/$engine.json")"
+    node bench/save-result.mjs "$engine" "$ARENA_OUTPUT" "$shots/$engine.json" \
+      "$(stat -c %s "/tmp/$engine.zip")" "$memory" "$(cat "build/$engine/seconds.txt")" "${startups[@]}"
+    echo "RESULT $engine $(tr -d '\n ' < "$shots/$engine.json")"
   else
     echo "RESULT $engine none"; tr -d '\000' < "/tmp/$engine.log" | tail -20
   fi
 }
 
-compare godot 10 build/godot/linux/game-engine-arena-godot
-compare unity 20 build/unity/linux/game-engine-arena-unity -logFile /tmp/unity-player.log
-LD_LIBRARY_PATH=$PWD/build/gamemaker/old/usr/lib/x86_64-linux-gnu compare gamemaker 10 build/gamemaker/linux/game_engine_arena
-compare renpy 20 "$HOME/renpy/renpy.sh" engines/renpy
-compare unreal 50 /tmp/out/Linux/GameEngineArena/Binaries/Linux/GameEngineArena-Linux-Shipping GameEngineArena -AllowCPUDevices -sm5 -nosound -unattended
-grep -aiE '^renderer:|llvmpipe' /tmp/unity-player.log | head -3
+compare godot 10 build/godot/linux build/godot/linux/game-engine-arena-godot
+compare unity 20 build/unity/linux build/unity/linux/game-engine-arena-unity -logFile /tmp/unity-player.log
+# GameMaker packs its game in one file that would otherwise be unpacked again at every start.
+(cd build/gamemaker && chmod +x linux/game_engine_arena && ./linux/game_engine_arena --appimage-extract > /dev/null; ls squashfs-root)
+LD_LIBRARY_PATH=$PWD/build/gamemaker/old/usr/lib/x86_64-linux-gnu \
+  compare gamemaker 10 build/gamemaker/linux build/gamemaker/squashfs-root/AppRun
+renpy=build/renpy/linux/game-engine-arena-renpy-linux
+compare renpy 20 $renpy $renpy/game-engine-arena-renpy.sh
+mkdir -p build/unreal && cp /tmp/out/seconds.txt build/unreal/
+compare unreal 50 /tmp/out/Linux /tmp/out/Linux/GameEngineArena/Binaries/Linux/GameEngineArena-Linux-Shipping \
+  GameEngineArena -AllowCPUDevices -sm5 -nosound -unattended
 exit 0

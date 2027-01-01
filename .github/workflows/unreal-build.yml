@@ -8,7 +8,7 @@ on:
   workflow_call:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: unreal-build-${{ github.workflow }}
@@ -36,8 +36,13 @@ jobs:
         if: steps.package.outputs.cache-hit != 'true'
         run: |
           # This machine draws without a graphics card, and that only works with the older shader model.
-          printf '\n[/Script/LinuxTargetPlatform.LinuxTargetSettings]\n+TargetedRHIs=SF_VULKAN_SM5\n+TargetedRHIs=SF_VULKAN_SM6\n' >> engines/unreal/Config/DefaultEngine.ini
+          printf '\n[/Script/LinuxTargetPlatform.LinuxTargetSettings]\n+TargetedRHIs=SF_VULKAN_SM5\n+TargetedRHIs=SF_VULKAN_ES31\n' >> engines/unreal/Config/DefaultEngine.ini
+          cd ~/unreal/home/ue4/UnrealEngine/Engine/Source
+          sudo grep -rniE 'es31|featurelevel' Runtime/RHI/Private/Linux Runtime/ApplicationCore/Private/Linux Developer/Linux --include=*.cpp --include=*.h | head -50 || true
+          sudo grep -rniE 'es31|AllowCPUDevices' Runtime/VulkanRHI/Private/VulkanRHI.cpp Runtime/VulkanRHI/Private/VulkanDevice.cpp Runtime/VulkanRHI/Private/Linux Runtime/VulkanRHI/Public | head -40 || true
+          cd - > /dev/null
           sudo chown -R 1000:1000 engines/unreal
+          SECONDS=0
           mkdir -p /tmp/out && chmod 777 /tmp/out
           sudo podman run --rm --network host --user ue4 --env HOME=/home/ue4 --workdir /home/ue4/UnrealEngine \
             --volume "$PWD/engines/unreal:/project" --volume /tmp/out:/out --rootfs "$HOME/unreal" \
@@ -46,8 +51,14 @@ jobs:
             -archivedirectory=/out -noP4 -utf8output -nodebuginfo > /tmp/build.log 2>&1 \
             || { grep --text -E 'error|Error' /tmp/build.log | tail -40; exit 1; }
           sudo chown -R "$USER" /tmp/out
+          echo $SECONDS > /tmp/out/seconds.txt
           du -sh /tmp/out
       - name: Sweep
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-vulkan-drivers libvulkan1 > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-vulkan-drivers libvulkan1 openbox imagemagick > /dev/null
           bash bench/sweep.sh
+      - if: always()
+        run: |
+          mkdir -p /tmp/shots && cd /tmp/shots && git init -q && git checkout -q -b try-shots && git add -A
+          git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -q --allow-empty -m shots
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" try-shots
