@@ -1,25 +1,53 @@
 {
   "engine": "renpy",
   "version": "8.6.2",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "machine": {
     "cpu": "AMD EPYC 9V74 80-Core Processor, 2 cores",
     "gpu": "None: Mesa draws on the processor",
     "system": "Ubuntu on GitHub Actions"
   },
-  "stressScore": 0,
+  "stressScore": 137,
   "stressRuns": [
-    0,
-    0,
-    0,
-    0,
-    0
+    137,
+    137,
+    137,
+    137,
+    137
   ],
   "stressCounts": [
-    100
+    10,
+    13,
+    17,
+    22,
+    28,
+    35,
+    44,
+    55,
+    69,
+    87,
+    109,
+    137,
+    172
   ],
   "stressFps": [
-    42
+    84,
+    87,
+    83,
+    83,
+    87,
+    84,
+    84,
+    78,
+    73,
+    67,
+    61,
+    54,
+    46
   ],
-  "linesOfCode": 383
+  "packageBytes": 29153261,
+  "startupMs": 1081,
+  "memoryBytes": 329746432,
+  "buildSeconds": 4,
+  "linesOfCode": 390
 }

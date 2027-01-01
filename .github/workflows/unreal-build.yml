@@ -1,7 +1,7 @@
 name: Unreal build
 
 # Packages the Linux version with Epic's own image, starts it and lets it measure itself. This takes
-# about 25 minutes, so on main it only runs by hand. It needs the secret EPIC_GHCR_TOKEN: a GitHub token
+# about an hour, so on main it only runs by hand. It needs the secret EPIC_GHCR_TOKEN: a GitHub token
 # with read:packages, from an account that is linked to Epic Games.
 on:
   workflow_dispatch:

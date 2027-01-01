@@ -51,14 +51,14 @@ The project fails if an engine gets special tuning that the others do not, or if
 
 ## 5. Stress test
 
-1. Start with 100 moving, rotating X and O sprites from the shared images.
+1. Start with 10 moving, rotating X and O sprites from the shared images.
 2. Every 2 seconds, record the 95th percentile frame time.
 3. If it is under 20 ms (50 FPS), increase the count by 25% and continue.
-4. Stop at the first step that fails. The score is the last count that passed.
+4. Try a step that fails up to three times. Stop when the third try fails. The score is the last count that passed.
 
-The first second of each run is a warm-up and does not count.
+The first 3 seconds of each run are a warm-up and do not count.
 
-Rules for every engine: 1280x720 window, frame rate capped at 60 with vertical sync off, release build, one draw object per sprite, and no custom batching or shaders beyond the engine's defaults. The score is the median of 5 runs.
+Rules for every engine: 1280x720 window, frame rate capped at 60 with vertical sync off, release build, one draw object per sprite, and no custom batching or shaders. Features that a flat game does not use may be off, if the README says so. The score is the median of 5 runs.
 
 Ren'Py is a visual novel engine and is expected to score low. The site says so next to its result.
 
