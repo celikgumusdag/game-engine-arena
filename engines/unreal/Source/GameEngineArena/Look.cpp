@@ -72,6 +72,7 @@ Arena::FStressSettings FLook::StressSettings() const
 	Settings.Warmup = Number(TEXT("stress"), TEXT("warmup"));
 	Settings.Step = Number(TEXT("stress"), TEXT("step"));
 	Settings.Limit = Number(TEXT("stress"), TEXT("limit"));
+	Settings.Tries = static_cast<int>(Number(TEXT("stress"), TEXT("tries")));
 	return Settings;
 }
 

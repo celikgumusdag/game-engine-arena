@@ -1,6 +1,6 @@
 name: Compare
 
-# Runs the stress test of all five engines on one machine and makes their pictures. This machine has
+# Measures all five engines on one machine and makes their pictures. This machine has
 # no graphics card, so the processor draws everything: see "Results" in the README.
 on:
   workflow_dispatch:
@@ -38,16 +38,34 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: /tmp/out
-          key: unreal-package-${{ hashFiles('engines/unreal/Source/**', 'engines/unreal/Config/**', 'engines/unreal/Content/**', 'engines/unreal/*.uproject') }}-shipping
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb openbox xdotool imagemagick mesa-vulkan-drivers libgl1-mesa-dri libopenal1 libglu1-mesa libxxf86vm1 > /dev/null
+          key: unreal-package-${{ hashFiles('engines/unreal/Source/**', 'engines/unreal/Config/**', 'engines/unreal/Content/**', 'engines/unreal/*.uproject') }}-shipping-es31
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb openbox xdotool imagemagick mesa-vulkan-drivers libgl1-mesa-dri libopenal1 libglu1-mesa libxxf86vm1 zip > /dev/null
+      # Every build starts clean. What an engine downloads once does not count.
       - name: Godot
-        run: mkdir -p build/godot/linux && godot --headless --path engines/godot --export-release Linux
+        run: |
+          mkdir -p build/godot/linux && rm -rf engines/godot/.godot
+          SECONDS=0
+          godot --headless --path engines/godot --export-release Linux
+          echo $SECONDS > build/godot/seconds.txt
       - name: GameMaker
         working-directory: engines/gamemaker
         run: |
-          npx --yes @gamemaker/gm-cli@2.4.1 package --target linux -o "$RUNNER_TEMP/gamemaker.zip" game-engine-arena.yyp
+          package() { npx --yes @gamemaker/gm-cli@2.4.1 package --target linux -o "$RUNNER_TEMP/gamemaker.zip" game-engine-arena.yyp; }
+          package
+          ls .gmcache
+          rm -rf .gmcache/build-* "$RUNNER_TEMP/gamemaker.zip"
           mkdir -p ../../build/gamemaker
+          SECONDS=0
+          package
+          echo $SECONDS > ../../build/gamemaker/seconds.txt
           unzip -q "$RUNNER_TEMP/gamemaker.zip" -d ../../build/gamemaker/linux
+      - name: Ren'Py
+        run: |
+          mkdir -p build/renpy
+          SECONDS=0
+          "$RENPY" "$(dirname "$RENPY")/launcher" distribute "$PWD/engines/renpy" --package linux --format directory --destination "$PWD/build/renpy/linux"
+          echo $SECONDS > build/renpy/seconds.txt
+          ls build/renpy/linux
       # GameMaker still asks for OpenSSL 1.0, which Ubuntu no longer has. Only this game gets it.
       - name: Old library for GameMaker
         run: |

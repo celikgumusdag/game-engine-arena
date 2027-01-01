@@ -1,7 +1,7 @@
 name: Unreal build
 
 # Packages the Linux version with Epic's own image, starts it and lets it measure itself. This takes
-# about 25 minutes, so on main it only runs by hand. It needs the secret EPIC_GHCR_TOKEN: a GitHub token
+# about an hour, so on main it only runs by hand. It needs the secret EPIC_GHCR_TOKEN: a GitHub token
 # with read:packages, from an account that is linked to Epic Games.
 on:
   workflow_dispatch:
@@ -24,7 +24,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: /tmp/out
-          key: unreal-package-${{ hashFiles('engines/unreal/Source/**', 'engines/unreal/Config/**', 'engines/unreal/Content/**', 'engines/unreal/*.uproject') }}-shipping
+          key: unreal-package-${{ hashFiles('engines/unreal/Source/**', 'engines/unreal/Config/**', 'engines/unreal/Content/**', 'engines/unreal/*.uproject') }}-shipping-es31
       - name: Install Unreal
         if: steps.package.outputs.cache-hit != 'true'
         run: bash .github/actions/unreal/install.sh
@@ -35,10 +35,12 @@ jobs:
       - name: Package the game
         if: steps.package.outputs.cache-hit != 'true'
         run: |
-          # This machine draws without a graphics card, and that only works with the older shader model.
-          printf '\n[/Script/LinuxTargetPlatform.LinuxTargetSettings]\n+TargetedRHIs=SF_VULKAN_SM5\n+TargetedRHIs=SF_VULKAN_SM6\n' >> engines/unreal/Config/DefaultEngine.ini
+          # Without a graphics card, Unreal's desktop renderer only reaches 7 frames per second, however
+          # little it draws. This takes the lighter one that Unreal uses on phones.
+          printf '\n[/Script/LinuxTargetPlatform.LinuxTargetSettings]\n+TargetedRHIs=SF_VULKAN_ES31\n' >> engines/unreal/Config/DefaultEngine.ini
           sudo chown -R 1000:1000 engines/unreal
           mkdir -p /tmp/out && chmod 777 /tmp/out
+          SECONDS=0
           sudo podman run --rm --network host --user ue4 --env HOME=/home/ue4 --workdir /home/ue4/UnrealEngine \
             --volume "$PWD/engines/unreal:/project" --volume /tmp/out:/out --rootfs "$HOME/unreal" \
             Engine/Build/BatchFiles/RunUAT.sh BuildCookRun -project=/project/GameEngineArena.uproject \
@@ -46,6 +48,7 @@ jobs:
             -archivedirectory=/out -noP4 -utf8output -nodebuginfo > /tmp/build.log 2>&1 \
             || { grep --text -E 'error|Error' /tmp/build.log | tail -40; exit 1; }
           sudo chown -R "$USER" /tmp/out
+          echo $SECONDS > /tmp/out/seconds.txt
           du -sh /tmp/out
       - name: Start the game and let it measure itself
         run: |
@@ -54,9 +57,9 @@ jobs:
           mkdir -p "$ARENA_OUTPUT"
           chmod +x /tmp/out/Linux/GameEngineArena/Binaries/Linux/GameEngineArena-Linux-Shipping
           for mode in ready stress; do
-            ARENA_MODE=$mode timeout 180 xvfb-run --auto-servernum --server-args '-screen 0 1280x720x24' \
+            ARENA_MODE=$mode timeout 600 xvfb-run --auto-servernum --server-args '-screen 0 1280x720x24' \
               /tmp/out/Linux/GameEngineArena/Binaries/Linux/GameEngineArena-Linux-Shipping GameEngineArena \
-              -AllowCPUDevices -sm5 -nosound -unattended -stdout > "$RUNNER_TEMP/$mode.log" 2>&1 || true
+              -AllowCPUDevices -featureleveles31 -nosound -unattended -stdout > "$RUNNER_TEMP/$mode.log" 2>&1 || true
             if [ ! -s "$ARENA_OUTPUT/$mode.json" ]; then tr -d '\000' < "$RUNNER_TEMP/$mode.log" | tail -60; exit 1; fi
             echo "$mode: $(cat "$ARENA_OUTPUT/$mode.json")"
           done

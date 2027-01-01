@@ -13,6 +13,9 @@ function StressMeter(_settings) constructor {
 	warmup = _settings.warmup;
 	step = _settings.step;
 	limit = _settings.limit;
+	/// A step that fails is repeated, because a hiccup of the computer is not the limit of the engine.
+	tries = _settings.tries;
+	failed = 0;
 	frames = [];
 
 	static add_frame = function(_ms) {
@@ -26,13 +29,18 @@ function StressMeter(_settings) constructor {
 		if (elapsed < step) return;
 		array_sort(frames, true);
 		var _slowest_allowed = frames[ceil(array_length(frames) * 0.95) - 1];
-		array_push(counts, count);
-		array_push(fps_steps, round(array_length(frames) * 1000 / elapsed));
+		var _reached = round(array_length(frames) * 1000 / elapsed);
 		frames = [];
 		elapsed = 0;
 		if (_slowest_allowed >= limit) {
+			failed++;
+			if (failed < tries) return;
 			done = true;
-		} else {
+		}
+		array_push(counts, count);
+		array_push(fps_steps, _reached);
+		if (!done) {
+			failed = 0;
 			passed = count;
 			count = ceil(count * growth);
 		}

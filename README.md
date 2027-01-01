@@ -40,7 +40,7 @@ The games look the same on purpose. The name above each picture says which engin
 
 ### Stress test
 
-The same test in every engine, with the number of marks and the frames per second (fps) of the last finished step. These pictures come from short separate runs without a graphics card. The [results](#results) have the numbers to compare.
+The same test in every engine, with the number of marks and the frames per second (fps) of the last finished step. These pictures were taken on the machine of the [results](#results), on the way to the score.
 
 <p align="center"><img src="docs/screenshots/unity-stress.jpg" alt="Stress test in Unity 6.7 LTS" width="640"></p>
 
@@ -71,7 +71,7 @@ So we do that work first. We build the same game in every engine, write down wha
 | :--- | :--- |
 | How much code does the same game need? | Lines counted by the same script |
 | What does the code look like? | Five complete versions, side by side in [`engines/`](engines) |
-| How large is the finished game, and how fast does it start? | The [measuring script](#measure-on-your-own-device); no results yet |
+| How large is the finished game, and how fast does it start? | [Measured](#results) on the same machine |
 | How many moving objects can it handle? | The [stress test](#the-stress-test) |
 | Can it be tested and built automatically? | Every version is tested on GitHub, or we say why not |
 | What does it cost? | The makers' own license pages |
@@ -157,7 +157,7 @@ Notes from making each version. They are first impressions of one small project,
 | **GameMaker** | The code is short and direct. Its command line builds the browser version and runs the tests without an account. | A Windows package needs an account. A Linux package does not, but it still needs OpenSSL 1.0, which current systems no longer have. Common names such as `score` are already taken by the engine. |
 | **Ren'Py** | The rules are plain Python and can be tested without the engine. Menus take only a few lines. | It is made for stories: moving marks and the winning line needed code of their own. A button that returns a value closes the screen. |
 | **Unity** | The code is ordinary C#, which also feels familiar if you know Java. It ran correctly the first time on Linux, in browsers and at phone size. | Every build needs an account and a license, even a free one. The commands that get it without Unity Hub are not documented by Unity. |
-| **Unreal Engine** | The rules are standard C++ and can be tested without the engine. The whole game compiled the first time. | The engine is a 25 GB download even in Epic's smallest Linux image, and packaging this tiny game took over 7 minutes. It needs about three times the code of Godot, GameMaker and Ren'Py. Plain 2D colors come out wrong until exposure and tone mapping are off, and the switches that worked while testing were ignored in the release build. |
+| **Unreal Engine** | The rules are standard C++ and can be tested without the engine. The whole game compiled the first time. | The engine is a 25 GB download even in Epic's smallest Linux image, and the first package of this tiny game took 33 minutes. It needs about three times the code of Godot, GameMaker and Ren'Py. Plain 2D colors come out wrong until exposure and tone mapping are off, and the switches that worked while testing were ignored in the release build. |
 
 ## The game
 
@@ -172,22 +172,20 @@ Every version has the same features:
 
 Tic Tac Toe runs smoothly everywhere, so it says little about speed. The stress test does:
 
-1. Start with a fixed number of moving, spinning X and O marks (currently 50). The first second is a warm-up and does not count.
-2. Every 2 seconds, collect frame times.
-3. If the 95th-percentile frame time is still under 20 ms (i.e. still ≥ 50 fps for almost all frames), increase the mark count by 25 % and continue.
-4. Stop at the first step that fails the 20 ms rule.
+1. Start with 10 moving, spinning X and O marks. The first 3 seconds are a warm-up and do not count.
+2. Every 2 seconds, check the frame time.
+3. Still smooth? Add 25% more.
+4. A step fails when 1 in 20 frames takes 20 ms or longer, which is slower than 50 frames per second. It gets two more tries, because a hiccup of the computer is not the limit of the engine.
+5. Stop when the third try fails too.
 
-The **score** is the highest mark count that still passed, taken as the median of 5 independent runs.  
-No engine receives special tuning: every mark is a separate object, vertical sync is off, and the frame-rate cap is 60.
-
-On a machine without a graphics card a high starting count can already be too much for some engines (they receive score 0). That is expected; the fps column and the raw logs still show what happened.
+The **score** is the last number of marks that passed, as the median of 5 runs. Every mark is an object of its own, vertical sync is off and the limit is 60 frames per second. No engine draws many marks at once with a trick. Features that a flat game does not use may be off, and we [say which](#what-had-to-change-for-unreal-engine).
 
 ## What gets measured
 
 | Metric | How |
 | :--- | :--- |
 | Stress score | The stress test above |
-| Package size | Zipped Windows release build |
+| Package size | Zipped release build: Linux in the results below, Windows with the measuring script |
 | Startup time | From starting the program until the menu can be used, median of 5 |
 | Memory | After 10 seconds on the menu |
 | Build time | A clean release build |
@@ -203,48 +201,42 @@ All results that are compared come from the same machine. There is no overall wi
 > They show how the engines behave when the **CPU alone** has to draw every frame. On a normal PC or phone with a GPU the numbers will be much higher and the ranking can change.  
 > See [Measure on your own device](#measure-on-your-own-device) to contribute results from real hardware.
 
-All five games ran one after another on the same machine on 31 December 2026.
+All five games ran one after another on the same machine on 1 January 2027, with this processor: AMD EPYC 9V74 80-Core Processor, 2 cores.
 
 | Engine | Stress score | Package size | Startup | Memory | Build time | Lines of code |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Unity | 247 | – | – | – | – | 662 |
-| Unreal Engine | 0 | – | – | – | – | 1,133 |
-| Godot | 247 | – | – | – | – | 361 |
-| GameMaker | 484 | – | – | – | – | 371 |
-| Ren'Py | 0 | – | – | – | – | 383 |
+| Unity | 215 | 34.8 MB | 2.6 s | 245 MB | 80 s | 668 |
+| Unreal Engine | 13 | 320.0 MB | 1.2 s | 523 MB | 33 min | 1,166 |
+| Godot | 215 | 30.6 MB | 0.5 s | 241 MB | 7 s | 369 |
+| GameMaker | 422 | 3.6 MB | 0.2 s | 188 MB | 8 s | 378 |
+| Ren'Py | 137 | 29.2 MB | 1.1 s | 330 MB | 4 s | 390 |
 
-A dash means not measured yet: package size, startup, memory and build time come from the [Windows measuring script](#measure-on-your-own-device).
+The package is the zipped Linux version. Without a graphics card, the memory also holds what would otherwise be in video memory. Unity and Unreal Engine were built on other GitHub machines of the same size, so their build times are less exact. Unreal's includes preparing its own shaders, which a second build on the same computer does not repeat.
 
-#### Why some scores are 0
+#### Frames per second
 
-The stress test started at **100 moving marks**. If even that first step already fails the smoothness rule (95th-percentile frame time ≥ 20 ms), the score is recorded as **0**.
-
-- **Unreal Engine** reached only ~5 fps with 100 marks on this CPU-only machine. It is built for GPU-heavy 3D work; without a graphics card it has almost no chance.
-- **Ren'Py** averaged ~42 fps with 100 marks, but the slowest 5 % of frames still exceeded the 20 ms limit, so the step failed and the score became 0.
-
-This is expected behaviour on pure software rendering. It does **not** mean the engines are broken. On a machine with a GPU both should score well above 0.
-
-The starting count has since been lowered to **50** (see `shared/theme.json`) so that future runs on weak machines are more likely to produce a non-zero score.
-
-#### Frames per second (last run)
-
-| Engine | fps with 100 marks | fps with 247 marks | Where the last run stopped |
+| Engine | fps with 10 marks | fps with 109 marks | Where the last run stopped |
 | :--- | :---: | :---: | :--- |
-| Unity | 60 | 58 | 49 fps with 309 marks |
-| Unreal Engine | 5 | – | failed at 100 marks |
-| Godot | 60 | 60 | 56 fps with 309 marks |
-| GameMaker | 60 | 60 | 51 fps with 605 marks |
-| Ren'Py | 42 | – | failed at 100 marks |
+| Unity | 60 | 60 | 49 fps with 269 marks |
+| Unreal Engine | 54 | – | 52 fps with 17 marks |
+| Godot | 60 | 60 | 50 fps with 269 marks |
+| GameMaker | 60 | 60 | 49 fps with 528 marks |
+| Ren'Py | 60 | 60 | 46 fps with 172 marks |
 
 How to read this:
 
-- The hard limit is 60 fps (vsync off). 60 means "still comfortable".
-- The **score** is the median of 5 independent runs of the highest mark count that still passed.
-- A score of **0** only means the *first* step already failed. Always look at the fps column as well.
-- **With a graphics card the order can reverse.** Unreal Engine in particular is expected to climb a lot once a real GPU is present.
-- The CI machine is shared, so small run-to-run differences (one growth step) are normal.
+- **The limit is 60 fps**, so 60 means "no trouble yet". Ren'Py leaves that limit to the screen, and this machine has none: it ran faster at first and is shown as 60.
+- **The score is the median of 5 runs**; the fps come from the last run.
+- **Unreal Engine is slow here because every frame has a fixed price**, even with almost nothing to draw. A graphics card pays that price easily, a processor does not. Its score should rise the most on a normal PC.
+- **Compare the engines with each other, not with other machines.** GitHub hands out different processors. On a faster one, Godot, Unity, GameMaker and Ren'Py scored about 1.5 to 2.5 times as high, and Unreal Engine reached 87 in a separate run.
 
-Every raw step of every engine is stored in [`results/`](results). To repeat the whole comparison, start the workflow **Compare** on the Actions page.
+Every step of every engine is in [`results/`](results). To repeat the comparison, start the workflow **Compare** on the Actions page.
+
+#### What had to change for Unreal Engine
+
+The first results gave Unreal Engine and Ren'Py a score of 0. The test started with 100 marks, and that was more than both could do, so it never found their limit. It now starts with 10.
+
+For Unreal Engine that was not enough: with its standard settings it reached only 7 fps with 10 marks. So this version switches off what a flat game does not use: dynamic light, shadows, checks for hidden objects, and preparing thousands of drawing settings in the background. On this machine it also uses the lighter renderer that Unreal has for phones. Godot's version uses its lighter renderer too, called Compatibility.
 
 ## Measure on your own device
 
@@ -300,7 +292,8 @@ The engines that need the least setup come first. Each step ends with something 
 | **0.6** | **Unity** version | Done |
 | **0.7** | Frames per second in every stress test, and a trial run of all five engines on one machine | Done |
 | **1.0** | First results: all five engines measured on the same machine, without a graphics card | Done |
-| **Next** | Results from different devices with graphics cards, including package size, startup, memory and build time | Help wanted |
+| **1.1** | A stress test that finds the limit of every engine, and size, startup, memory and build time for all five | Done |
+| **Next** | Results from different devices with graphics cards | Help wanted |
 
 [VERSIONS.md](VERSIONS.md) lists what each version changed.
 
@@ -380,7 +373,7 @@ These two engines need an account. The workflows read it from repository secrets
 | `UNITY_PASSWORD` | **Unity** | The password of that account. An account that signs in with Apple or Google needs a password too, and two-step sign-in must be off. A separate account for this is safest |
 | `EPIC_GHCR_TOKEN` | **Unreal build** | Link your GitHub account to Epic Games at [unrealengine.com](https://www.unrealengine.com/account/connections) and accept the invitation to the EpicGames organization. Then make a [classic token](https://github.com/settings/tokens/new?scopes=read:packages&description=Unreal%20image) with only `read:packages` |
 
-Then open **Actions**, choose the workflow and press **Run workflow**. Unity takes about 20 minutes and Unreal Engine about 25. The Unity build gets a free Personal license for as long as it runs, so its [terms](https://unity.com/legal) apply to you.
+Then open **Actions**, choose the workflow and press **Run workflow**. Unity takes about 20 minutes and Unreal Engine about an hour. The Unity build gets a free Personal license for as long as it runs, so its [terms](https://unity.com/legal) apply to you.
 
 **The same Unity build on your own computer** needs only Docker. Put the two values in your shell, never in a file of this project:
 

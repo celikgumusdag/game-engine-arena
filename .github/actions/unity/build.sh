@@ -18,10 +18,13 @@ unset UNITY_EMAIL UNITY_PASSWORD
 
 for method in "$@"; do
   echo "::group::$method"
+  SECONDS=0
   xvfb-run --auto-servernum "$editor/Unity" -batchmode -nographics -quit -logFile - \
     -projectPath /repo/engines/unity -buildTarget "${method%%:*}" -executeMethod "Builder.${method##*:}" 2>&1
   code=$?
   echo "::endgroup::"
   echo "$method ended with $code"
   [ $code -eq 0 ] || exit $code
+  # Only the first build starts clean.
+  [ -e /repo/build/unity/seconds.txt ] || echo $SECONDS > /repo/build/unity/seconds.txt
 done

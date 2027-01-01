@@ -1,27 +1,36 @@
 {
   "engine": "godot",
   "version": "4.8",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "machine": {
     "cpu": "AMD EPYC 9V74 80-Core Processor, 2 cores",
     "gpu": "None: Mesa draws on the processor",
     "system": "Ubuntu on GitHub Actions"
   },
-  "stressScore": 247,
+  "stressScore": 215,
   "stressRuns": [
-    157,
-    247,
-    247,
-    247,
-    247
+    215,
+    215,
+    215,
+    215,
+    215
   ],
   "stressCounts": [
-    100,
-    125,
-    157,
-    197,
-    247,
-    309
+    10,
+    13,
+    17,
+    22,
+    28,
+    35,
+    44,
+    55,
+    69,
+    87,
+    109,
+    137,
+    172,
+    215,
+    269
   ],
   "stressFps": [
     60,
@@ -29,7 +38,20 @@
     60,
     60,
     60,
-    56
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    50
   ],
-  "linesOfCode": 361
+  "packageBytes": 30609237,
+  "startupMs": 516,
+  "memoryBytes": 240752640,
+  "buildSeconds": 7,
+  "linesOfCode": 369
 }

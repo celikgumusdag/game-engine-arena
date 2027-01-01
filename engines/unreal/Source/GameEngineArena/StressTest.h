@@ -49,6 +49,7 @@ public:
 	FText GetStatus() const;
 
 private:
+	bool ShowScene();
 	void StartRun();
 	void AddMarks();
 	void RemoveMarks();
@@ -59,6 +60,9 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<UMaterialInterface> SpriteMaterial;
+
+	UPROPERTY()
+	TObjectPtr<UMaterialInterface> OpaqueMaterial;
 
 	UPROPERTY()
 	TArray<TObjectPtr<UMaterialInstanceDynamic>> Materials;
@@ -77,5 +81,6 @@ private:
 	FRandomStream Random;
 	/// Half of the visible world, to the right and up.
 	FVector2D Edge;
+	FVector2D Window = FVector2D::ZeroVector;
 	double LastFrame = 0;
 };

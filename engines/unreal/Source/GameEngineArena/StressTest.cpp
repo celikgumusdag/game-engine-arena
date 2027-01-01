@@ -74,8 +74,11 @@ AStressTest::AStressTest()
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> PlaneFinder(TEXT("/Engine/BasicShapes/Plane.Plane"));
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> MaterialFinder(
 		TEXT("/Paper2D/TranslucentUnlitSpriteMaterial.TranslucentUnlitSpriteMaterial"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> OpaqueFinder(
+		TEXT("/Paper2D/OpaqueUnlitSpriteMaterial.OpaqueUnlitSpriteMaterial"));
 	Plane = PlaneFinder.Object;
 	SpriteMaterial = MaterialFinder.Object;
+	OpaqueMaterial = OpaqueFinder.Object;
 }
 
 void AStressTest::BeginPlay()
@@ -89,17 +92,9 @@ void AStressTest::BeginPlay()
 		Materials.Add(Material);
 	}
 
-	FVector2D Window;
-	GEngine->GameViewport->GetViewportSize(Window);
-	Edge = Window / Window.GetMin() * FLook::Block / 2;
-
 	Camera = GetWorld()->SpawnActor<ACameraActor>(FVector(0, 0, 500), FRotator(-90, 0, 0));
 	UCameraComponent* View = Camera->GetCameraComponent();
 	View->SetProjectionMode(ECameraProjectionMode::Orthographic);
-	View->SetOrthoWidth(static_cast<float>(Edge.X * 2));
-	// Tied to the shape of the window. Otherwise the width would follow from the height.
-	View->SetAspectRatio(static_cast<float>(Edge.X / Edge.Y));
-	View->SetConstraintAspectRatio(true);
 	// The colors go to the screen as they are. The engine's show flags would do this too, but a release
 	// build ignores them.
 	FPostProcessSettings& Picture = View->PostProcessSettings;
@@ -117,12 +112,41 @@ void AStressTest::BeginPlay()
 	Picture.ExpandGamut = 0;
 	Picture.bOverride_BlueCorrection = true;
 	Picture.BlueCorrection = 0;
-	if (APlayerController* Player = GetWorld()->GetFirstPlayerController())
+}
+
+/// Right after the start, the window may have no size yet and the player may still get another view. So
+/// the test only starts when both are right, and starts again when the window changes.
+bool AStressTest::ShowScene()
+{
+	APlayerController* Player = GetWorld()->GetFirstPlayerController();
+	FVector2D Size;
+	GEngine->GameViewport->GetViewportSize(Size);
+	if (!Player || Size.GetMin() < 1)
+	{
+		return false;
+	}
+	if (Player->GetViewTarget() != Camera)
 	{
 		Player->SetViewTarget(Camera);
 	}
+	if (Size == Window)
+	{
+		return true;
+	}
+	Window = Size;
+	Edge = Window / Window.GetMin() * FLook::Block / 2;
+	UCameraComponent* View = Camera->GetCameraComponent();
+	View->SetOrthoWidth(static_cast<float>(Edge.X * 2));
+	// Tied to the shape of the window. Otherwise the width would follow from the height.
+	View->SetAspectRatio(static_cast<float>(Edge.X / Edge.Y));
+	View->SetConstraintAspectRatio(true);
+	if (Background)
+	{
+		Background->Destroy();
+	}
 	AddBackground();
 	StartRun();
+	return true;
 }
 
 void AStressTest::EndPlay(const EEndPlayReason::Type Reason)
@@ -149,14 +173,11 @@ void AStressTest::AddBackground()
 	Mip.BulkData.Unlock();
 	Texture->UpdateResource();
 
-	UMaterialInstanceDynamic* Material = UMaterialInstanceDynamic::Create(SpriteMaterial, this);
+	UMaterialInstanceDynamic* Material = UMaterialInstanceDynamic::Create(OpaqueMaterial, this);
 	Material->SetTextureParameterValue(TextureParameter, Texture);
-	Materials.Add(Material);
 	Background = GetWorld()->SpawnActor<AStressMark>();
 	Background->Prepare(Plane, Material, Random, Edge);
 	Background->SetActorTickEnabled(false);
-	// Drawn first. By distance alone it would cover the marks far from the middle.
-	Background->FindComponentByClass<UStaticMeshComponent>()->SetTranslucentSortPriority(-1);
 	Background->SetActorLocation(FVector(0, 0, -100));
 	Background->SetActorScale3D(FVector(Edge.GetMax() * 3 / PlaneSize, Edge.GetMax() * 3 / PlaneSize, 1));
 }
@@ -195,7 +216,7 @@ void AStressTest::RemoveMarks()
 void AStressTest::Tick(float Seconds)
 {
 	Super::Tick(Seconds);
-	if (Meter->IsDone())
+	if (!ShowScene() || Meter->IsDone())
 	{
 		return;
 	}

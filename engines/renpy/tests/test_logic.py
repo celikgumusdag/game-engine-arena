@@ -10,7 +10,7 @@ for name in ("rules", "match", "stress_meter"):
     path = GAME / "logic" / f"{name}_ren.py"
     exec(compile(path.read_text(encoding="utf-8"), str(path), "exec"), store)
 Match, StressMeter = store["Match"], store["StressMeter"]
-SETTINGS = {"start": 100, "growth": 1.25, "warmup": 0, "step": 2000, "limit": 20}
+SETTINGS = {"start": 100, "growth": 1.25, "warmup": 0, "step": 2000, "limit": 20, "tries": 1}
 
 
 def cells(text):
@@ -92,6 +92,17 @@ class Stress(unittest.TestCase):
             meter.add_frame(40)
         feed(meter, 16)
         self.assertEqual(meter.score, 100)
+
+    def test_tries(self):
+        meter = StressMeter({**SETTINGS, "tries": 3})
+        feed(meter, 25)
+        feed(meter, 25)
+        self.assertEqual((meter.done, meter.counts), (False, []))
+        feed(meter, 16)
+        self.assertEqual((meter.score, meter.counts), (100, [100]))
+        for _ in range(3):
+            feed(meter, 25)
+        self.assertEqual((meter.done, meter.score, meter.counts), (True, 100, [100, 125]))
 
     def test_warmup(self):
         meter = StressMeter({**SETTINGS, "warmup": 1000})

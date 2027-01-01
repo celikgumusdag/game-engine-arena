@@ -14,6 +14,7 @@ func _init() -> void:
 	test_match_restart()
 	test_stress_steps()
 	test_stress_limit()
+	test_stress_tries()
 	test_stress_warmup()
 	print("%d checks, %d failed" % [checks, failures])
 	quit(1 if failures else 0)
@@ -104,7 +105,7 @@ func feed(meter: StressMeter, ms: float) -> void:
 
 
 func test_stress_steps() -> void:
-	var meter := StressMeter.new({start = 100, growth = 1.25, warmup = 0, step = 2000, limit = 20})
+	var meter := StressMeter.new({start = 100, growth = 1.25, warmup = 0, step = 2000, limit = 20, tries = 1})
 	check(meter.count, 100, "Starts with 100")
 	feed(meter, 16.0)
 	check([meter.count, meter.score], [125, 100], "One step passed")
@@ -116,18 +117,30 @@ func test_stress_steps() -> void:
 
 
 func test_stress_limit() -> void:
-	var slow := StressMeter.new({start = 100, growth = 1.25, warmup = 0, step = 2000, limit = 20})
+	var slow := StressMeter.new({start = 100, growth = 1.25, warmup = 0, step = 2000, limit = 20, tries = 1})
 	feed(slow, 20.0)
 	check([slow.done, slow.score], [true, 0], "Exactly the limit fails, and a failed first step scores 0")
-	var hiccup := StressMeter.new({start = 100, growth = 1.25, warmup = 0, step = 2000, limit = 20})
+	var hiccup := StressMeter.new({start = 100, growth = 1.25, warmup = 0, step = 2000, limit = 20, tries = 1})
 	for i in 3:
 		hiccup.add_frame(40.0)
 	feed(hiccup, 16.0)
 	check(hiccup.score, 100, "A few slow frames in a step are allowed")
 
 
+func test_stress_tries() -> void:
+	var meter := StressMeter.new({start = 100, growth = 1.25, warmup = 0, step = 2000, limit = 20, tries = 3})
+	feed(meter, 25.0)
+	feed(meter, 25.0)
+	check([meter.done, meter.counts], [false, []], "A failed step is repeated")
+	feed(meter, 16.0)
+	check([meter.score, meter.counts], [100, [100]], "A repeated step can still pass")
+	for i in 3:
+		feed(meter, 25.0)
+	check([meter.done, meter.score, meter.counts], [true, 100, [100, 125]], "The third failure ends the run")
+
+
 func test_stress_warmup() -> void:
-	var meter := StressMeter.new({start = 100, growth = 1.25, warmup = 1000, step = 2000, limit = 20})
+	var meter := StressMeter.new({start = 100, growth = 1.25, warmup = 1000, step = 2000, limit = 20, tries = 1})
 	for i in 5:
 		meter.add_frame(200.0)
 	check([meter.done, meter.elapsed], [false, 0.0], "Slow frames while starting do not count")

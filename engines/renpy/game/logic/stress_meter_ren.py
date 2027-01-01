@@ -15,6 +15,9 @@ class StressMeter(object):
         self.warmup = settings["warmup"]
         self.step = settings["step"]
         self.limit = settings["limit"]
+        # A step that fails is repeated, because a hiccup of the computer is not the limit of the engine.
+        self.tries = settings["tries"]
+        self.failed = 0
         self.score = 0
         self.done = False
         self.elapsed = 0.0
@@ -35,12 +38,17 @@ class StressMeter(object):
             return
         frames = sorted(self.frames)
         slowest_allowed = frames[math.ceil(len(frames) * 0.95) - 1]
-        self.counts.append(self.count)
-        self.fps.append(round(len(frames) * 1000 / self.elapsed))
+        reached = round(len(frames) * 1000 / self.elapsed)
         self.frames = []
         self.elapsed = 0.0
         if slowest_allowed >= self.limit:
+            self.failed += 1
+            if self.failed < self.tries:
+                return
             self.done = True
-        else:
+        self.counts.append(self.count)
+        self.fps.append(reached)
+        if not self.done:
+            self.failed = 0
             self.score = self.count
             self.count = math.ceil(self.count * self.growth)

@@ -1,30 +1,39 @@
 {
   "engine": "gamemaker",
   "version": "2026.0",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "machine": {
     "cpu": "AMD EPYC 9V74 80-Core Processor, 2 cores",
     "gpu": "None: Mesa draws on the processor",
     "system": "Ubuntu on GitHub Actions"
   },
-  "stressScore": 484,
+  "stressScore": 422,
   "stressRuns": [
-    387,
-    387,
-    484,
-    484,
-    484
+    422,
+    422,
+    422,
+    422,
+    422
   ],
   "stressCounts": [
-    100,
-    125,
-    157,
-    197,
-    247,
-    309,
-    387,
-    484,
-    605
+    10,
+    13,
+    17,
+    22,
+    28,
+    35,
+    44,
+    55,
+    69,
+    87,
+    109,
+    137,
+    172,
+    215,
+    269,
+    337,
+    422,
+    528
   ],
   "stressFps": [
     60,
@@ -34,8 +43,21 @@
     60,
     60,
     60,
-    57,
-    51
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    59,
+    55,
+    49
   ],
-  "linesOfCode": 371
+  "packageBytes": 3646160,
+  "startupMs": 244,
+  "memoryBytes": 187734016,
+  "buildSeconds": 8,
+  "linesOfCode": 378
 }
