@@ -1,48 +1,84 @@
 name: Compare
+
+# Measures all five engines on one machine and makes their pictures. This machine has
+# no graphics card, so the processor draws everything: see "Results" in the README.
 on:
   workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
-  sweep:
+  unity:
+    uses: ./.github/workflows/unity.yml
+    secrets: inherit
+  unreal:
+    uses: ./.github/workflows/unreal-build.yml
+    secrets: inherit
+
+  compare:
+    needs: [unity, unreal]
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: ./.github/actions/godot
+        with:
+          templates: true
+      - uses: ./.github/actions/renpy
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: unity-windows-mono
+          path: build/unity
       - uses: actions/cache/restore@v4
         with:
           path: /tmp/out
-          fail-on-cache-miss: true
           key: unreal-package-${{ hashFiles('engines/unreal/Source/**', 'engines/unreal/Config/**', 'engines/unreal/Content/**', 'engines/unreal/*.uproject') }}-shipping-es31
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb openbox imagemagick mesa-vulkan-drivers libvulkan1 > /dev/null
-      - run: |
-          set +e
-          lscpu | grep 'Model name'
-          export ARENA_OUTPUT=/tmp/arena ARENA_MODE=stress DISPLAY=:9
-          mkdir -p $ARENA_OUTPUT /tmp/shots
-          Xvfb :9 -screen 0 1600x900x24 > /dev/null 2>&1 &
-          sleep 2; openbox > /dev/null 2>&1 &
-          bin=/tmp/out/Linux/GameEngineArena/Binaries/Linux/GameEngineArena-Linux-Shipping
-          chmod +x $bin
-          ini=$HOME/.config/Epic/GameEngineArena/Saved/Config/Linux; mkdir -p $ini
-          try() {
-            name=$1; args=$2; shift 2
-            rm -f $ARENA_OUTPUT/*
-            { echo '[SystemSettings]'; printf '%s\n' "$@"; } > $ini/Engine.ini
-            timeout 400 $bin GameEngineArena -AllowCPUDevices -featureleveles31 -nosound -unattended $args > /tmp/log 2>&1 &
-            p=$!; sleep 50
-            pid=$(pgrep -f GameEngineArena-Linux-Shipping | tail -1)
-            a=$(ps -T -p $pid -o comm=,cputimes= | awk '{t=$NF; $NF=""; s[$0]+=t} END {for (k in s) if (s[k]>1) printf "%s:%d ", k, s[k]}')
-            import -window root /tmp/shots/$name.png
-            wait $p
-            echo "RESULT $name $(cat $ARENA_OUTPUT/stress.json 2>/dev/null || echo none) | $a"
-          }
-          try base ""
-          try nopso "" r.PSOPrecaching=0
-          try nopsoocc "" r.PSOPrecaching=0 r.HZBOcclusion=0 r.AllowOcclusionQueries=0
-          try nopso2 "" r.PSOPrecaching=0
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb openbox xdotool imagemagick mesa-vulkan-drivers libgl1-mesa-dri libopenal1 libglu1-mesa libxxf86vm1 zip > /dev/null
+      # Every build starts clean. What an engine downloads once does not count.
+      - name: Godot
+        run: |
+          mkdir -p build/godot/linux && rm -rf engines/godot/.godot
+          SECONDS=0
+          godot --headless --path engines/godot --export-release Linux
+          echo $SECONDS > build/godot/seconds.txt
+      - name: GameMaker
+        working-directory: engines/gamemaker
+        run: |
+          package() { npx --yes @gamemaker/gm-cli@2.4.1 package --target linux -o "$RUNNER_TEMP/gamemaker.zip" game-engine-arena.yyp; }
+          package
+          ls .gmcache
+          rm -rf .gmcache/build-* "$RUNNER_TEMP/gamemaker.zip"
+          mkdir -p ../../build/gamemaker
+          SECONDS=0
+          package
+          echo $SECONDS > ../../build/gamemaker/seconds.txt
+          unzip -q "$RUNNER_TEMP/gamemaker.zip" -d ../../build/gamemaker/linux
+      - name: Ren'Py
+        run: |
+          mkdir -p build/renpy
+          SECONDS=0
+          "$RENPY" "$(dirname "$RENPY")/launcher" distribute "$PWD/engines/renpy" --package linux --format directory --destination "$PWD/build/renpy/linux"
+          echo $SECONDS > build/renpy/seconds.txt
+          ls build/renpy/linux
+      # GameMaker still asks for OpenSSL 1.0, which Ubuntu no longer has. Only this game gets it.
+      - name: Old library for GameMaker
+        run: |
+          echo 'deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] http://archive.ubuntu.com/ubuntu bionic-updates main' | sudo tee /etc/apt/sources.list.d/bionic.list
+          sudo apt-get update -qq
+          (cd "$RUNNER_TEMP" && apt-get download -qq libssl1.0.0)
+          sudo rm /etc/apt/sources.list.d/bionic.list
+          dpkg-deb --extract "$RUNNER_TEMP"/libssl1.0.0_*.deb build/gamemaker/old
+          LD_LIBRARY_PATH=$PWD/build/gamemaker/old/usr/lib/x86_64-linux-gnu ldd build/gamemaker/linux/game_engine_arena | grep 'not found' || true
+      - name: Play
+        run: bash bench/compare.sh
       - if: always()
         run: |
           mkdir -p /tmp/shots && cd /tmp/shots && git init -q && git checkout -q -b try-shots && git add -A
           git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -q --allow-empty -m shots
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" try-shots:try-lean
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" try-shots
