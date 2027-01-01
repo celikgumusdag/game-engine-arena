@@ -13,7 +13,7 @@ fetch() {
   local bearer
   bearer=$(curl -fsS -u "$OWNER:$TOKEN" "https://ghcr.io/token?service=ghcr.io&scope=repository:$image:pull" | jq -r .token)
   echo "::add-mask::$bearer" >&2
-  curl -fsSL --retry 3 -H "Authorization: Bearer $bearer" -H "Accept: $types" "https://ghcr.io/v2/$image/$1"
+  curl -fsSL --http1.1 --retry 3 -H "Authorization: Bearer $bearer" -H "Accept: $types" "https://ghcr.io/v2/$image/$1"
 }
 
 echo "Making room"
@@ -34,8 +34,13 @@ manifest=$(fetch "manifests/dev-slim-$VERSION")
 digest=$(jq -r '.manifests[0].digest // empty' <<< "$manifest")
 if [ -n "$digest" ]; then manifest=$(fetch "manifests/$digest"); fi
 for layer in $(jq -r '.layers[].digest' <<< "$manifest"); do
-  fetch "blobs/$layer" | pigz --decompress | sudo tar --extract --directory "$root" --numeric-owner --same-permissions \
-    --exclude '*/.wh.*' --exclude '*/UnrealEngine/Templates/*' --exclude '*/UnrealEngine/Samples/*' --exclude '*/UnrealEngine/FeaturePacks/*'
+  # A layer can take minutes, and the connection sometimes breaks. Unpacking it again does no harm.
+  for try in 1 2 3; do
+    fetch "blobs/$layer" | pigz --decompress | sudo tar --extract --directory "$root" --numeric-owner --same-permissions \
+      --exclude '*/.wh.*' --exclude '*/UnrealEngine/Templates/*' --exclude '*/UnrealEngine/Samples/*' --exclude '*/UnrealEngine/FeaturePacks/*' && break
+    if [ "$try" = 3 ]; then exit 1; fi
+    echo "The download broke, trying again"
+  done
   echo "$(jq -r --arg digest "$layer" '.layers[] | select(.digest == $digest).size / 1e6 | floor' <<< "$manifest") MB, $(df -h --output=avail "$root" | tail -1) left"
   if [ "$(df --output=avail --block-size=1M "$root" | tail -1)" -lt 1500 ]; then echo 'The volume is full'; exit 1; fi
 done
