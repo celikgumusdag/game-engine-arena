@@ -71,7 +71,7 @@ Check(match.PlayComputer(), 4, "Hard answers a corner with the centre");
 match.Restart();
 Check(Text(match.Board), "000000000", "Empty board after a restart");
 
-StressMeter Meter(double warmup = 0) => new StressMeter(100, 1.25, warmup, 2000, 20);
+StressMeter Meter(double warmup = 0, int tries = 1) => new StressMeter(100, 1.25, warmup, 2000, 20, tries);
 var meter = Meter();
 Feed(meter, 16);
 Check((meter.Count, meter.Score), (125, 100), "One step passed");
@@ -83,6 +83,12 @@ Check((meter.Done, meter.Score), (true, 125), "The last passed step is the score
 meter = Meter();
 Feed(meter, 20);
 Check((meter.Done, meter.Score), (true, 0), "A failed first step scores 0");
+meter = Meter(tries: 3);
+for (var i = 0; i < 2; i++) Feed(meter, 25);
+Check((meter.Done, meter.Counts.Count), (false, 0), "A failed step is repeated");
+Feed(meter, 16);
+for (var i = 0; i < 3; i++) Feed(meter, 25);
+Check((meter.Done, meter.Score, meter.Counts.Count), (true, 100, 2), "The third failure ends the run");
 meter = Meter(1000);
 for (var i = 0; i < 5; i++) meter.AddFrame(200);
 Check((meter.Done, meter.Elapsed), (false, 0.0), "Slow frames while starting do not count");

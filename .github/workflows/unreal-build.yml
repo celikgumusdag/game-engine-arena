@@ -18,13 +18,17 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [lean, hdr, old]
     steps:
       - uses: actions/checkout@v4
       - id: package
         uses: actions/cache@v4
         with:
           path: /tmp/out
-          key: unreal-package-${{ hashFiles('engines/unreal/Source/**', 'engines/unreal/Config/**', 'engines/unreal/Content/**', 'engines/unreal/*.uproject') }}-shipping
+          key: unreal-package-${{ hashFiles('engines/unreal/Source/**', 'engines/unreal/Config/**', 'engines/unreal/Content/**', 'engines/unreal/*.uproject') }}-${{ matrix.variant }}
       - name: Install Unreal
         if: steps.package.outputs.cache-hit != 'true'
         run: bash .github/actions/unreal/install.sh
@@ -36,10 +40,10 @@ jobs:
         if: steps.package.outputs.cache-hit != 'true'
         run: |
           # This machine draws without a graphics card, and that only works with the older shader model.
-          printf '\n[/Script/LinuxTargetPlatform.LinuxTargetSettings]\n+TargetedRHIs=SF_VULKAN_SM5\n+TargetedRHIs=SF_VULKAN_ES31\n' >> engines/unreal/Config/DefaultEngine.ini
-          src=$HOME/unreal/home/ue4/UnrealEngine/Engine/Source
-          sudo grep -rniE 'es31|FeatureLevel' $src/Runtime/RHI/Private/Linux $src/Runtime/RHI/Private/Unix $src/Developer/Linux --include=*.cpp --include=*.h 2>/dev/null | sed "s#$src##" | head -50 || true
-          sudo grep -rniE 'es31|AllowCPUDevices' $src/Runtime/VulkanRHI/Private/VulkanRHI.cpp $src/Runtime/VulkanRHI/Private/VulkanDevice.cpp $src/Runtime/VulkanRHI/Private/Linux $src/Runtime/VulkanRHI/Private/Unix 2>/dev/null | sed "s#$src##" | head -40 || true
+          if [ ${{ matrix.variant }} = hdr ]; then sed -i 's/^r.MobileHDR=.*/r.MobileHDR=True/' engines/unreal/Config/DefaultEngine.ini; fi
+          if [ ${{ matrix.variant }} = old ]; then sed -i '/^; A flat game/,$d' engines/unreal/Config/DefaultEngine.ini; fi
+          cat engines/unreal/Config/DefaultEngine.ini
+          printf '\n[/Script/LinuxTargetPlatform.LinuxTargetSettings]\n+TargetedRHIs=SF_VULKAN_ES31\n' >> engines/unreal/Config/DefaultEngine.ini
           sudo chown -R 1000:1000 engines/unreal
           SECONDS=0
           mkdir -p /tmp/out && chmod 777 /tmp/out
@@ -54,10 +58,10 @@ jobs:
           du -sh /tmp/out
       - name: Sweep
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-vulkan-drivers libvulkan1 openbox imagemagick > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-vulkan-drivers libvulkan1 openbox imagemagick xdotool > /dev/null
           bash bench/sweep.sh
       - if: always()
         run: |
           mkdir -p /tmp/shots && cd /tmp/shots && git init -q && git checkout -q -b try-shots && git add -A
           git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -q --allow-empty -m shots
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" try-shots
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" try-shots:try-${{ matrix.variant }}

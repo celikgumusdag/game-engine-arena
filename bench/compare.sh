@@ -63,8 +63,12 @@ compare() {
   done
 
   export ARENA_MODE=stress
-  timeout 900 "$@" > "/tmp/$engine.log" 2>&1
+  start timeout 900 "$@"
   unset ARENA_MODE
+  # A picture of the measurement itself, to see that the marks are really drawn.
+  sleep 35
+  import -window root "$shots/$engine-measured.png"
+  wait "$game"
   if [ -s "$ARENA_OUTPUT/stress.json" ]; then
     node bench/save-result.mjs "$engine" "$ARENA_OUTPUT" "$shots/$engine.json" \
       "$(stat -c %s "/tmp/$engine.zip")" "$memory" "$(cat "build/$engine/seconds.txt")" "${startups[@]}"
@@ -76,10 +80,9 @@ compare() {
 
 compare godot 10 build/godot/linux build/godot/linux/game-engine-arena-godot
 compare unity 20 build/unity/linux build/unity/linux/game-engine-arena-unity -logFile /tmp/unity-player.log
-# GameMaker packs its game in one file that would otherwise be unpacked again at every start.
-(cd build/gamemaker && chmod +x linux/game_engine_arena && ./linux/game_engine_arena --appimage-extract > /dev/null; ls squashfs-root)
-LD_LIBRARY_PATH=$PWD/build/gamemaker/old/usr/lib/x86_64-linux-gnu \
-  compare gamemaker 10 build/gamemaker/linux build/gamemaker/squashfs-root/AppRun
+# GameMaker packs its game in one file that otherwise wants to be mounted.
+APPIMAGE_EXTRACT_AND_RUN=1 LD_LIBRARY_PATH=$PWD/build/gamemaker/old/usr/lib/x86_64-linux-gnu \
+  compare gamemaker 10 build/gamemaker/linux build/gamemaker/linux/game_engine_arena
 renpy=build/renpy/linux/game-engine-arena-renpy-linux
 compare renpy 20 $renpy $renpy/game-engine-arena-renpy.sh
 mkdir -p build/unreal && cp /tmp/out/seconds.txt build/unreal/

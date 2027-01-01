@@ -40,7 +40,7 @@ public sealed class Theme
     [Serializable]
     public sealed class Stress
     {
-        public int start, runs, fps;
+        public int start, runs, fps, tries;
         public float growth, warmup, step, limit, size;
         public float[] speed, spin;
     }

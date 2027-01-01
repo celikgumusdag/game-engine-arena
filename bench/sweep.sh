@@ -15,9 +15,12 @@ try() {
   echo "RESULT $name $(cat $ARENA_OUTPUT/stress.json 2>/dev/null || echo none)"
   tr -d '\000' < /tmp/log | grep -iE 'feature level|shader platform|fatal|error' | head -5
 }
-try sm5 -sm5
-try es31 -es31
+ARENA_MODE= $bin GameEngineArena -AllowCPUDevices -nosound -unattended -featureleveles31 > /tmp/log 2>&1 &
+sleep 40
+eval "$(xdotool getactivewindow getwindowgeometry --shell)"
+import -window root /tmp/shots/menu.png
+xdotool mousemove $((X + 640)) $((Y + 594)); sleep 1; xdotool mousedown 1; sleep 0.3; xdotool mouseup 1
+sleep 20; import -window root /tmp/shots/click.png
+pkill -f GameEngineArena-Linux; sleep 3
 try fles31 -featureleveles31
-try both "-featureleveles31 -es31" r.ScreenPercentage=100
-try es31small "-featureleveles31 -es31 -windowed -ResX=320 -ResY=180"
 exit 0

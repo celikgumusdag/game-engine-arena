@@ -119,6 +119,17 @@ int main(int, char** Arguments)
 	FStressMeter Slow(Settings);
 	Feed(Slow, 20);
 	Check(Slow.IsDone() && Slow.GetScore() == 0, true, "A failed first step scores 0");
+	Settings.Tries = 3;
+	FStressMeter Patient(Settings);
+	Feed(Patient, 25);
+	Feed(Patient, 25);
+	Check(!Patient.IsDone() && Patient.GetCounts().empty(), true, "A failed step is repeated");
+	Feed(Patient, 16);
+	for (int Try = 0; Try < 3; ++Try)
+	{
+		Feed(Patient, 25);
+	}
+	Check(Patient.IsDone() && Patient.GetScore() == 100 && Patient.GetCounts().size() == 2, true, "The third failure ends the run");
 	Settings.Warmup = 1000;
 	FStressMeter Warm(Settings);
 	for (int Frame = 0; Frame < 5; ++Frame)

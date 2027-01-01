@@ -31,7 +31,7 @@ public sealed class StressScreen : MonoBehaviour
         shown = 0;
         Random.InitState(scores.Count + 1);
         var settings = Look.Theme.stress;
-        meter = new StressMeter(settings.start, settings.growth, settings.warmup, settings.step, settings.limit);
+        meter = new StressMeter(settings.start, settings.growth, settings.warmup, settings.step, settings.limit, settings.tries);
         AddMarks();
     }
 

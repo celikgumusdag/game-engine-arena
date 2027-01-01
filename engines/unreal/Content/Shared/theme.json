@@ -22,6 +22,7 @@
     "warmup": 1000,
     "step": 2000,
     "limit": 20,
+    "tries": 3,
     "runs": 5,
     "fps": 60,
     "size": 48,

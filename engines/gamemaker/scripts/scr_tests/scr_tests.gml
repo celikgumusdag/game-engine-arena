@@ -76,7 +76,7 @@ function test_stress() {
 			_meter.add_frame(_ms);
 		}
 	};
-	var _settings = { start: 100, growth: 1.25, warmup: 0, step: 2000, limit: 20 };
+	var _settings = { start: 100, growth: 1.25, warmup: 0, step: 2000, limit: 20, tries: 1 };
 	var _meter = new StressMeter(_settings);
 	_feed(_meter, 16);
 	check([_meter.count, _meter.passed], [125, 100], "One step passed");
@@ -88,6 +88,13 @@ function test_stress() {
 	_meter = new StressMeter(_settings);
 	_feed(_meter, 20);
 	check([_meter.done, _meter.passed], [true, 0], "A failed first step scores 0");
+	_settings.tries = 3;
+	_meter = new StressMeter(_settings);
+	repeat (2) _feed(_meter, 25);
+	check([_meter.done, array_length(_meter.counts)], [false, 0], "A failed step is repeated");
+	_feed(_meter, 16);
+	repeat (3) _feed(_meter, 25);
+	check([_meter.done, _meter.passed, array_length(_meter.counts)], [true, 100, 2], "The third failure ends the run");
 	_settings.warmup = 1000;
 	_meter = new StressMeter(_settings);
 	repeat (5) _meter.add_frame(200);
