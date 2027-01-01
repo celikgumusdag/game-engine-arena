@@ -47,16 +47,7 @@ jobs:
             || { grep --text -E 'error|Error' /tmp/build.log | tail -40; exit 1; }
           sudo chown -R "$USER" /tmp/out
           du -sh /tmp/out
-      - name: Start the game and let it measure itself
+      - name: Sweep
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-vulkan-drivers libvulkan1 > /dev/null
-          export ARENA_OUTPUT=$RUNNER_TEMP/arena
-          mkdir -p "$ARENA_OUTPUT"
-          chmod +x /tmp/out/Linux/GameEngineArena/Binaries/Linux/GameEngineArena-Linux-Shipping
-          for mode in ready stress; do
-            ARENA_MODE=$mode timeout 180 xvfb-run --auto-servernum --server-args '-screen 0 1280x720x24' \
-              /tmp/out/Linux/GameEngineArena/Binaries/Linux/GameEngineArena-Linux-Shipping GameEngineArena \
-              -AllowCPUDevices -sm5 -nosound -unattended -stdout > "$RUNNER_TEMP/$mode.log" 2>&1 || true
-            if [ ! -s "$ARENA_OUTPUT/$mode.json" ]; then tr -d '\000' < "$RUNNER_TEMP/$mode.log" | tail -60; exit 1; fi
-            echo "$mode: $(cat "$ARENA_OUTPUT/$mode.json")"
-          done
+          bash bench/sweep.sh
