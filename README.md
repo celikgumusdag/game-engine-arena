@@ -40,7 +40,7 @@ The games look the same on purpose. The name above each picture says which engin
 
 ### Stress test
 
-The same test in every engine, with the number of marks and the frames per second (fps) of the last finished step. These pictures were taken on the machine of the [results](#results), on the way to the score.
+The same test in every engine, with the number of marks and the frames per second (fps) of the last finished step. These pictures show one machine without a graphics card, on the way to its score. The [results](#results) have the numbers of seven machines.
 
 <p align="center"><img src="docs/screenshots/unity-stress.jpg" alt="Stress test in Unity 6.7 LTS" width="640"></p>
 
@@ -71,7 +71,7 @@ So we do that work first. We build the same game in every engine, write down wha
 | :--- | :--- |
 | How much code does the same game need? | Lines counted by the same script |
 | What does the code look like? | Five complete versions, side by side in [`engines/`](engines) |
-| How large is the finished game, and how fast does it start? | [Measured](#results) on the same machine |
+| How large is the finished game, and how fast does it start? | [Measured](#results) on the same machines |
 | How many moving objects can it handle? | The [stress test](#the-stress-test) |
 | Can it be tested and built automatically? | Every version is tested on GitHub, or we say why not |
 | What does it cost? | The makers' own license pages |
@@ -192,51 +192,69 @@ The **score** is the last number of marks that passed, as the median of 5 runs. 
 | Lines of code | Hand-written source, without tests, comments, blank lines and scene files |
 | License | Cost and main conditions, with a source and date |
 
-All results that are compared come from the same machine. There is no overall winner: each metric stands on its own, because the right engine depends on what you are making.
+There is no overall winner: each metric stands on its own, because the right engine depends on what you are making.
 
 ### Results
 
 > [!IMPORTANT]
-> **These results were measured on a machine without a graphics card** (GitHub Actions Linux, 2 CPU cores, software rendering via Mesa/llvmpipe).  
-> They show how the engines behave when the **CPU alone** has to draw every frame. On a normal PC or phone with a GPU the numbers will be much higher and the ranking can change.  
-> See [Measure on your own device](#measure-on-your-own-device) to contribute results from real hardware.
+> **These results were measured without a graphics card**, so the processor had to draw everything. That is not how anybody plays a game, and it is hardest on Unreal Engine. They still need to be tested on different devices with graphics cards: see [Measure on your own device](#measure-on-your-own-device).
 
-All five games ran one after another on the same machine on 1 January 2027, with this processor: AMD EPYC 9V74 80-Core Processor, 2 cores.
+All five games ran one after another on each of **seven GitHub machines** (Linux, 2 processor cores) on 1 January 2027. The table shows the median, and below each stress score the lowest and highest machine.
 
+<!-- results -->
 | Engine | Stress score | Package size | Startup | Memory | Build time | Lines of code |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Unity | 215 | 34.8 MB | 2.6 s | 245 MB | 80 s | 668 |
-| Unreal Engine | 13 | 320.0 MB | 1.2 s | 523 MB | 33 min | 1,166 |
-| Godot | 215 | 30.6 MB | 0.5 s | 241 MB | 7 s | 369 |
-| GameMaker | 422 | 3.6 MB | 0.2 s | 188 MB | 8 s | 378 |
-| Ren'Py | 137 | 29.2 MB | 1.1 s | 330 MB | 4 s | 390 |
+| Unity | 215<br><sub>55–528</sub> | 34.8 MB | 2.5 s | 245 MB | 80 s | 668 |
+| Unreal Engine | 22<br><sub>0–109</sub> | 320.0 MB | 1.1 s | 523 MB | 33 min | 1,166 |
+| Godot | 215<br><sub>172–422</sub> | 30.6 MB | 0.5 s | 241 MB | 6 s | 369 |
+| GameMaker | 422<br><sub>69–1,032</sub> | 3.6 MB | 0.2 s | 187 MB | 7 s | 378 |
+| Ren'Py | 137<br><sub>69–215</sub> | 29.2 MB | 0.9 s | 330 MB | 4 s | 390 |
+<!-- /results -->
 
-The package is the zipped Linux version. Without a graphics card, the memory also holds what would otherwise be in video memory. Unity and Unreal Engine were built on other GitHub machines of the same size, so their build times are less exact. Unreal's includes preparing its own shaders, which a second build on the same computer does not repeat.
+The package is the zipped Linux version. Without a graphics card, the memory also holds what would otherwise be in video memory. Unity and Unreal Engine were built once, on other GitHub machines of the same size. Unreal's build time includes preparing its own shaders, which a second build on the same computer does not repeat.
 
-#### Frames per second
+#### How many marks fit on screen?
 
-| Engine | fps with 10 marks | fps with 109 marks | Where the last run stopped |
-| :--- | :---: | :---: | :--- |
-| Unity | 60 | 60 | 49 fps with 269 marks |
-| Unreal Engine | 54 | – | 52 fps with 17 marks |
-| Godot | 60 | 60 | 50 fps with 269 marks |
-| GameMaker | 60 | 60 | 49 fps with 528 marks |
-| Ren'Py | 60 | 60 | 46 fps with 172 marks |
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/stress-dark.svg">
+    <img src="docs/stress-light.svg" alt="Bar chart of the stress score of each engine, with a dot for each of the seven machines. The same numbers are in the table above." width="640">
+  </picture>
+</p>
 
-How to read this:
+#### What happens as the screen fills up?
 
-- **The limit is 60 fps**, so 60 means "no trouble yet". Ren'Py leaves that limit to the screen, and this machine has none: it ran faster at first and is shown as 60.
-- **The score is the median of 5 runs**; the fps come from the last run.
-- **Unreal Engine is slow here because every frame has a fixed price**, even with almost nothing to draw. A graphics card pays that price easily, a processor does not. Its score should rise the most on a normal PC.
-- **Compare the engines with each other, not with other machines.** GitHub hands out different processors. On a faster one, Godot, Unity, GameMaker and Ren'Py scored about 1.5 to 2.5 times as high, and Unreal Engine reached 87 in a separate run.
+Frames per second (fps) while more and more marks appear, as the median of the seven machines:
 
-Every step of every engine is in [`results/`](results). To repeat the comparison, start the workflow **Compare** on the Actions page.
+<!-- speed -->
+| Marks on screen | 10 | 55 | 109 | 215 | 422 |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **GameMaker** | 🟢 60 | 🟢 60 | 🟢 60 | 🟢 60 | 🟢 58 |
+| **Unity** | 🟢 60 | 🟢 60 | 🟢 60 | 🟡 56 | ⚫ |
+| **Godot** | 🟢 60 | 🟢 60 | 🟢 60 | 🟢 60 | ⚫ |
+| **Ren'Py** | 🟢 60 | 🟢 60 | 🟢 60 | ⚫ | ⚫ |
+| **Unreal Engine** | 🟢 58 | ⚫ | ⚫ | ⚫ | ⚫ |
+<!-- /speed -->
+
+🟢 smooth &nbsp; 🟡 just about &nbsp; 🔴 stutters &nbsp; ⚫ most machines had already stopped
+
+The test never goes above 60 fps. Each run stops when the engine is no longer smooth, which is why the slower ones have fewer numbers.
+
+#### Do not choose by Unreal's score
+
+**Unreal Engine's score here says more about the machine than about the engine.** It went from 0 to 109 between the seven machines, and from 69 to 109 on two machines with the same processor.
+
+- **Why it is low:** Unreal does a fixed amount of work for every frame, even for an almost empty screen. A graphics card is made for that work. Without one, it already takes nearly all the time a smooth frame may take.
+- **Why it jumps:** when hardly any time is left, a slightly slower machine makes the difference between "smooth" and "not smooth".
+- **What does count:** the package size, the build time and the lines of code. They do not depend on a graphics card.
+
+Every step on every machine is in [`results/`](results). To repeat the comparison, start the workflow **Compare** on the Actions page.
 
 #### What had to change for Unreal Engine
 
 The first results gave Unreal Engine and Ren'Py a score of 0. The test started with 100 marks, and that was more than both could do, so it never found their limit. It now starts with 10.
 
-For Unreal Engine that was not enough: with its standard settings it reached only 7 fps with 10 marks. So this version switches off what a flat game does not use: dynamic light, shadows, checks for hidden objects, and preparing thousands of drawing settings in the background. On this machine it also uses the lighter renderer that Unreal has for phones. Godot's version uses its lighter renderer too, called Compatibility.
+For Unreal Engine that was not enough: with its standard settings it reached only 7 fps with 10 marks. So this version switches off what a flat game does not use: dynamic light, shadows, checks for hidden objects, and preparing thousands of drawing settings in the background. On these machines it also uses the lighter renderer that Unreal has for phones. Godot's version uses its lighter renderer too, called Compatibility.
 
 ## Measure on your own device
 

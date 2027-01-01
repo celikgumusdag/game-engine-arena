@@ -78,26 +78,14 @@ compare() {
   fi
 }
 
-probe() {
-  echo "PROBE $1 top: $(top -b -n 2 -d 2 | awk '/^top/ {n++} n==2 && $9+0>2 {printf "%s:%s ", $12, $9}') free: $(free -m | awk '/Mem/ {print $7}') shm: $(df -m /dev/shm | awk 'END {print $3}') ipc: $(ipcs -m | wc -l)"
-  rm -rf /tmp/arena-probe; mkdir -p /tmp/arena-probe
-  ARENA_OUTPUT=/tmp/arena-probe ARENA_MODE=stress timeout 400 /tmp/out/Linux/GameEngineArena/Binaries/Linux/GameEngineArena-Linux-Shipping GameEngineArena -AllowCPUDevices -featureleveles31 -nosound -unattended > /tmp/probe.log 2>&1
-  echo "PROBE $1 $(cat /tmp/arena-probe/stress.json)"
-}
-probe start
 compare godot 10 build/godot/linux build/godot/linux/game-engine-arena-godot
-probe after-godot
 compare unity 20 build/unity/linux build/unity/linux/game-engine-arena-unity -logFile /tmp/unity-player.log
-probe after-unity
 # GameMaker packs its game in one file that otherwise wants to be mounted.
 APPIMAGE_EXTRACT_AND_RUN=1 LD_LIBRARY_PATH=$PWD/build/gamemaker/old/usr/lib/x86_64-linux-gnu \
   compare gamemaker 10 build/gamemaker/linux build/gamemaker/linux/game_engine_arena
-probe after-gamemaker
 renpy=build/renpy/linux/game-engine-arena-renpy-linux
 compare renpy 20 $renpy $renpy/game-engine-arena-renpy.sh
-probe after-renpy
 mkdir -p build/unreal && cp /tmp/out/seconds.txt build/unreal/
 compare unreal 50 /tmp/out/Linux /tmp/out/Linux/GameEngineArena/Binaries/Linux/GameEngineArena-Linux-Shipping \
   GameEngineArena -AllowCPUDevices -featureleveles31 -nosound -unattended
-probe after-unreal
 exit 0

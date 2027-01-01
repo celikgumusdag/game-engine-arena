@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 444" width="640" height="444" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="Marks on screen before it stutters: GameMaker 422, Unity 215, Godot 215, Ren'Py 137, Unreal Engine 22">
+  <text x="0" y="28" fill="#191919" font-size="25" font-weight="bold">Marks on screen before it stutters</text>
+  <text x="0" y="58" fill="#666666" font-size="19">No graphics card. Bar: median. Dots: each machine.</text>
+  <path d="M190 86V402" stroke="#d9d9d9"/>
+  <text x="190" y="428" fill="#666666" text-anchor="middle" font-size="18">0</text>
+  <path d="M375 86V402" stroke="#d9d9d9"/>
+  <text x="375" y="428" fill="#666666" text-anchor="middle" font-size="18">600</text>
+  <path d="M560 86V402" stroke="#d9d9d9"/>
+  <text x="560" y="428" fill="#666666" text-anchor="middle" font-size="18">1,200</text>
+  <text x="176" y="126" fill="#191919" text-anchor="end" font-size="22">GameMaker</text>
+  <path d="M190 106h127q3 0 3 3v20q0 3-3 3h-127z" fill="#257de0"/><circle cx="211" cy="119" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="320" cy="119" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="508" cy="119" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="394" cy="119" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="320" cy="119" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="320" cy="119" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="444" cy="119" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/>
+  <text x="522" y="127" fill="#191919" font-size="24" font-weight="bold">422</text>
+  <text x="176" y="188" fill="#191919" text-anchor="end" font-size="22">Unity</text>
+  <path d="M190 168h63q3 0 3 3v20q0 3-3 3h-63z" fill="#257de0"/><circle cx="207" cy="181" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="243" cy="181" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="353" cy="181" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="294" cy="181" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="256" cy="181" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="243" cy="181" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="320" cy="181" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/>
+  <text x="367" y="189" fill="#191919" font-size="24" font-weight="bold">215</text>
+  <text x="176" y="250" fill="#191919" text-anchor="end" font-size="22">Godot</text>
+  <path d="M190 230h63q3 0 3 3v20q0 3-3 3h-63z" fill="#257de0"/><circle cx="243" cy="243" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="256" cy="243" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="294" cy="243" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="294" cy="243" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="256" cy="243" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="256" cy="243" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="320" cy="243" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/>
+  <text x="334" y="251" fill="#191919" font-size="24" font-weight="bold">215</text>
+  <text x="176" y="312" fill="#191919" text-anchor="end" font-size="22">Ren'Py</text>
+  <path d="M190 292h39q3 0 3 3v20q0 3-3 3h-39z" fill="#257de0"/><circle cx="211" cy="305" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="224" cy="305" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="256" cy="305" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="256" cy="305" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="232" cy="305" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="224" cy="305" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="256" cy="305" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/>
+  <text x="270" y="313" fill="#191919" font-size="24" font-weight="bold">137</text>
+  <text x="176" y="374" fill="#191919" text-anchor="end" font-size="22">Unreal Engine</text>
+  <path d="M190 354h4q3 0 3 3v20q0 3-3 3h-4z" fill="#257de0"/><circle cx="190" cy="367" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="190" cy="367" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="211" cy="367" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="211" cy="367" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="197" cy="367" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="190" cy="367" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/><circle cx="224" cy="367" r="5" fill="#191919" stroke="#ffffff" stroke-width="2"/>
+  <text x="238" y="375" fill="#191919" font-size="24" font-weight="bold">22</text>
+</svg>

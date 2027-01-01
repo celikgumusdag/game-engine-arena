@@ -7,16 +7,24 @@ on:
 
 permissions:
   contents: write
-  actions: read
 
 jobs:
+  unity:
+    uses: ./.github/workflows/unity.yml
+    secrets: inherit
+  unreal:
+    uses: ./.github/workflows/unreal-build.yml
+    secrets: inherit
+
   compare:
+    needs: [unity, unreal]
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        machine: [1, 2, 3]
+        machine: [1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,8 +39,6 @@ jobs:
         with:
           name: unity-windows-mono
           path: build/unity
-          run-id: 53094733735
-          github-token: ${{ github.token }}
       - uses: actions/cache/restore@v4
         with:
           path: /tmp/out

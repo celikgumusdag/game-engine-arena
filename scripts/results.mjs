@@ -48,6 +48,12 @@ export function chart(rows, { ink, quiet, line, bar, surface }) {
 `;
 }
 
+/** The lowest and the highest score of all machines. */
+function range({ machines }) {
+  const scores = machines.map((machine) => machine.stressScore);
+  return `${Math.min(...scores).toLocaleString('en')}–${Math.max(...scores).toLocaleString('en')}`;
+}
+
 const time = (seconds) => (seconds < 120 ? `${Math.round(seconds)} s` : `${Math.round(seconds / 60)} min`);
 
 export function resultsTable(rows) {
@@ -56,7 +62,7 @@ export function resultsTable(rows) {
     '| :--- | :---: | :---: | :---: | :---: | :---: | :---: |',
     ...rows.map(({ name, result }) => `| ${[
       name,
-      result.stressScore.toLocaleString('en'),
+      `${result.stressScore.toLocaleString('en')}<br><sub>${range(result)}</sub>`,
       `${(result.packageBytes / 1e6).toFixed(1)} MB`,
       `${(result.startupMs / 1000).toFixed(1)} s`,
       `${Math.round(result.memoryBytes / 1e6)} MB`,

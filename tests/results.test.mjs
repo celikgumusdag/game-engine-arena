@@ -12,7 +12,7 @@ const machine = (stressScore, stressCounts, stressFps) => ({
 test('takes the median of the machines and only the steps that most of them reached', () => {
   const result = combine([
     machine(10, [10, 13], [60, 40]),
-    machine(55, [10, 13, 55, 69], [60, 60, 52, 45]),
+    machine(55, [10, 13, 17, 22], [60, 60, 52, 45]),
     machine(13, [10, 13, 17], [58, 54, 45]),
   ]);
   assert.equal(result.stressScore, 13);
