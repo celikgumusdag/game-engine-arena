@@ -37,10 +37,9 @@ jobs:
         run: |
           # This machine draws without a graphics card, and that only works with the older shader model.
           printf '\n[/Script/LinuxTargetPlatform.LinuxTargetSettings]\n+TargetedRHIs=SF_VULKAN_SM5\n+TargetedRHIs=SF_VULKAN_ES31\n' >> engines/unreal/Config/DefaultEngine.ini
-          cd ~/unreal/home/ue4/UnrealEngine/Engine/Source
-          sudo grep -rniE 'es31|featurelevel' Runtime/RHI/Private/Linux Runtime/ApplicationCore/Private/Linux Developer/Linux --include=*.cpp --include=*.h | head -50 || true
-          sudo grep -rniE 'es31|AllowCPUDevices' Runtime/VulkanRHI/Private/VulkanRHI.cpp Runtime/VulkanRHI/Private/VulkanDevice.cpp Runtime/VulkanRHI/Private/Linux Runtime/VulkanRHI/Public | head -40 || true
-          cd - > /dev/null
+          src=$HOME/unreal/home/ue4/UnrealEngine/Engine/Source
+          sudo grep -rniE 'es31|FeatureLevel' $src/Runtime/RHI/Private/Linux $src/Runtime/RHI/Private/Unix $src/Developer/Linux --include=*.cpp --include=*.h 2>/dev/null | sed "s#$src##" | head -50 || true
+          sudo grep -rniE 'es31|AllowCPUDevices' $src/Runtime/VulkanRHI/Private/VulkanRHI.cpp $src/Runtime/VulkanRHI/Private/VulkanDevice.cpp $src/Runtime/VulkanRHI/Private/Linux $src/Runtime/VulkanRHI/Private/Unix 2>/dev/null | sed "s#$src##" | head -40 || true
           sudo chown -R 1000:1000 engines/unreal
           SECONDS=0
           mkdir -p /tmp/out && chmod 777 /tmp/out
