@@ -19,7 +19,7 @@
   "stress": {
     "start": 10,
     "growth": 1.25,
-    "warmup": 1000,
+    "warmup": 3000,
     "step": 2000,
     "limit": 20,
     "tries": 3,

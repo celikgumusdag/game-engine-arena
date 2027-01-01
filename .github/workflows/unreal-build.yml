@@ -8,7 +8,7 @@ on:
   workflow_call:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: unreal-build-${{ github.workflow }}
@@ -18,17 +18,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        variant: [lean, hdr, old]
     steps:
       - uses: actions/checkout@v4
       - id: package
         uses: actions/cache@v4
         with:
           path: /tmp/out
-          key: unreal-package-${{ hashFiles('engines/unreal/Source/**', 'engines/unreal/Config/**', 'engines/unreal/Content/**', 'engines/unreal/*.uproject') }}-${{ matrix.variant }}
+          key: unreal-package-${{ hashFiles('engines/unreal/Source/**', 'engines/unreal/Config/**', 'engines/unreal/Content/**', 'engines/unreal/*.uproject') }}-shipping-es31
       - name: Install Unreal
         if: steps.package.outputs.cache-hit != 'true'
         run: bash .github/actions/unreal/install.sh
@@ -39,14 +35,12 @@ jobs:
       - name: Package the game
         if: steps.package.outputs.cache-hit != 'true'
         run: |
-          # This machine draws without a graphics card, and that only works with the older shader model.
-          if [ ${{ matrix.variant }} = hdr ]; then sed -i 's/^r.MobileHDR=.*/r.MobileHDR=True/' engines/unreal/Config/DefaultEngine.ini; fi
-          if [ ${{ matrix.variant }} = old ]; then sed -i '/^; A flat game/,$d' engines/unreal/Config/DefaultEngine.ini; fi
-          cat engines/unreal/Config/DefaultEngine.ini
+          # Without a graphics card, Unreal's desktop renderer only reaches 7 frames per second, however
+          # little it draws. This takes the lighter one that Unreal uses on phones.
           printf '\n[/Script/LinuxTargetPlatform.LinuxTargetSettings]\n+TargetedRHIs=SF_VULKAN_ES31\n' >> engines/unreal/Config/DefaultEngine.ini
           sudo chown -R 1000:1000 engines/unreal
-          SECONDS=0
           mkdir -p /tmp/out && chmod 777 /tmp/out
+          SECONDS=0
           sudo podman run --rm --network host --user ue4 --env HOME=/home/ue4 --workdir /home/ue4/UnrealEngine \
             --volume "$PWD/engines/unreal:/project" --volume /tmp/out:/out --rootfs "$HOME/unreal" \
             Engine/Build/BatchFiles/RunUAT.sh BuildCookRun -project=/project/GameEngineArena.uproject \
@@ -56,12 +50,16 @@ jobs:
           sudo chown -R "$USER" /tmp/out
           echo $SECONDS > /tmp/out/seconds.txt
           du -sh /tmp/out
-      - name: Sweep
+      - name: Start the game and let it measure itself
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-vulkan-drivers libvulkan1 openbox imagemagick xdotool > /dev/null
-          bash bench/sweep.sh
-      - if: always()
-        run: |
-          mkdir -p /tmp/shots && cd /tmp/shots && git init -q && git checkout -q -b try-shots && git add -A
-          git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -q --allow-empty -m shots
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" try-shots:try-${{ matrix.variant }}
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-vulkan-drivers libvulkan1 > /dev/null
+          export ARENA_OUTPUT=$RUNNER_TEMP/arena
+          mkdir -p "$ARENA_OUTPUT"
+          chmod +x /tmp/out/Linux/GameEngineArena/Binaries/Linux/GameEngineArena-Linux-Shipping
+          for mode in ready stress; do
+            ARENA_MODE=$mode timeout 600 xvfb-run --auto-servernum --server-args '-screen 0 1280x720x24' \
+              /tmp/out/Linux/GameEngineArena/Binaries/Linux/GameEngineArena-Linux-Shipping GameEngineArena \
+              -AllowCPUDevices -featureleveles31 -nosound -unattended -stdout > "$RUNNER_TEMP/$mode.log" 2>&1 || true
+            if [ ! -s "$ARENA_OUTPUT/$mode.json" ]; then tr -d '\000' < "$RUNNER_TEMP/$mode.log" | tail -60; exit 1; fi
+            echo "$mode: $(cat "$ARENA_OUTPUT/$mode.json")"
+          done

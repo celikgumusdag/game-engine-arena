@@ -62,6 +62,9 @@ private:
 	TObjectPtr<UMaterialInterface> SpriteMaterial;
 
 	UPROPERTY()
+	TObjectPtr<UMaterialInterface> OpaqueMaterial;
+
+	UPROPERTY()
 	TArray<TObjectPtr<UMaterialInstanceDynamic>> Materials;
 
 	UPROPERTY()

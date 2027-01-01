@@ -87,5 +87,5 @@ renpy=build/renpy/linux/game-engine-arena-renpy-linux
 compare renpy 20 $renpy $renpy/game-engine-arena-renpy.sh
 mkdir -p build/unreal && cp /tmp/out/seconds.txt build/unreal/
 compare unreal 50 /tmp/out/Linux /tmp/out/Linux/GameEngineArena/Binaries/Linux/GameEngineArena-Linux-Shipping \
-  GameEngineArena -AllowCPUDevices -sm5 -nosound -unattended
+  GameEngineArena -AllowCPUDevices -featureleveles31 -nosound -unattended
 exit 0

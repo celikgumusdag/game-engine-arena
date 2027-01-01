@@ -74,8 +74,11 @@ AStressTest::AStressTest()
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> PlaneFinder(TEXT("/Engine/BasicShapes/Plane.Plane"));
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> MaterialFinder(
 		TEXT("/Paper2D/TranslucentUnlitSpriteMaterial.TranslucentUnlitSpriteMaterial"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> OpaqueFinder(
+		TEXT("/Paper2D/OpaqueUnlitSpriteMaterial.OpaqueUnlitSpriteMaterial"));
 	Plane = PlaneFinder.Object;
 	SpriteMaterial = MaterialFinder.Object;
+	OpaqueMaterial = OpaqueFinder.Object;
 }
 
 void AStressTest::BeginPlay()
@@ -170,14 +173,11 @@ void AStressTest::AddBackground()
 	Mip.BulkData.Unlock();
 	Texture->UpdateResource();
 
-	UMaterialInstanceDynamic* Material = UMaterialInstanceDynamic::Create(SpriteMaterial, this);
+	UMaterialInstanceDynamic* Material = UMaterialInstanceDynamic::Create(OpaqueMaterial, this);
 	Material->SetTextureParameterValue(TextureParameter, Texture);
-	Materials.Add(Material);
 	Background = GetWorld()->SpawnActor<AStressMark>();
 	Background->Prepare(Plane, Material, Random, Edge);
 	Background->SetActorTickEnabled(false);
-	// Drawn first. By distance alone it would cover the marks far from the middle.
-	Background->FindComponentByClass<UStaticMeshComponent>()->SetTranslucentSortPriority(-1);
 	Background->SetActorLocation(FVector(0, 0, -100));
 	Background->SetActorScale3D(FVector(Edge.GetMax() * 3 / PlaneSize, Edge.GetMax() * 3 / PlaneSize, 1));
 }
