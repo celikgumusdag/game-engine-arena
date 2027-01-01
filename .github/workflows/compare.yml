@@ -1,84 +1,56 @@
 name: Compare
-
-# Measures all five engines on one machine and makes their pictures. This machine has
-# no graphics card, so the processor draws everything: see "Results" in the README.
 on:
   workflow_dispatch:
-
 permissions:
   contents: write
-
 jobs:
-  unity:
-    uses: ./.github/workflows/unity.yml
-    secrets: inherit
-  unreal:
-    uses: ./.github/workflows/unreal-build.yml
-    secrets: inherit
-
-  compare:
-    needs: [unity, unreal]
-    if: ${{ !cancelled() }}
+  sweep:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - uses: ./.github/actions/godot
-        with:
-          templates: true
-      - uses: ./.github/actions/renpy
-      - uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          name: unity-windows-mono
-          path: build/unity
       - uses: actions/cache/restore@v4
         with:
           path: /tmp/out
+          fail-on-cache-miss: true
           key: unreal-package-${{ hashFiles('engines/unreal/Source/**', 'engines/unreal/Config/**', 'engines/unreal/Content/**', 'engines/unreal/*.uproject') }}-shipping-es31
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb openbox xdotool imagemagick mesa-vulkan-drivers libgl1-mesa-dri libopenal1 libglu1-mesa libxxf86vm1 zip > /dev/null
-      # Every build starts clean. What an engine downloads once does not count.
-      - name: Godot
-        run: |
-          mkdir -p build/godot/linux && rm -rf engines/godot/.godot
-          SECONDS=0
-          godot --headless --path engines/godot --export-release Linux
-          echo $SECONDS > build/godot/seconds.txt
-      - name: GameMaker
-        working-directory: engines/gamemaker
-        run: |
-          package() { npx --yes @gamemaker/gm-cli@2.4.1 package --target linux -o "$RUNNER_TEMP/gamemaker.zip" game-engine-arena.yyp; }
-          package
-          ls .gmcache
-          rm -rf .gmcache/build-* "$RUNNER_TEMP/gamemaker.zip"
-          mkdir -p ../../build/gamemaker
-          SECONDS=0
-          package
-          echo $SECONDS > ../../build/gamemaker/seconds.txt
-          unzip -q "$RUNNER_TEMP/gamemaker.zip" -d ../../build/gamemaker/linux
-      - name: Ren'Py
-        run: |
-          mkdir -p build/renpy
-          SECONDS=0
-          "$RENPY" "$(dirname "$RENPY")/launcher" distribute "$PWD/engines/renpy" --package linux --format directory --destination "$PWD/build/renpy/linux"
-          echo $SECONDS > build/renpy/seconds.txt
-          ls build/renpy/linux
-      # GameMaker still asks for OpenSSL 1.0, which Ubuntu no longer has. Only this game gets it.
-      - name: Old library for GameMaker
-        run: |
-          echo 'deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] http://archive.ubuntu.com/ubuntu bionic-updates main' | sudo tee /etc/apt/sources.list.d/bionic.list
-          sudo apt-get update -qq
-          (cd "$RUNNER_TEMP" && apt-get download -qq libssl1.0.0)
-          sudo rm /etc/apt/sources.list.d/bionic.list
-          dpkg-deb --extract "$RUNNER_TEMP"/libssl1.0.0_*.deb build/gamemaker/old
-          LD_LIBRARY_PATH=$PWD/build/gamemaker/old/usr/lib/x86_64-linux-gnu ldd build/gamemaker/linux/game_engine_arena | grep 'not found' || true
-      - name: Play
-        run: bash bench/compare.sh
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb openbox imagemagick mesa-vulkan-drivers libvulkan1 > /dev/null
+      - run: |
+          lscpu | grep 'Model name'
+          export ARENA_OUTPUT=/tmp/arena ARENA_MODE=stress DISPLAY=:9
+          mkdir -p $ARENA_OUTPUT /tmp/shots
+          Xvfb :9 -screen 0 1600x900x24 > /dev/null 2>&1 &
+          sleep 2; openbox > /dev/null 2>&1 &
+          bin=/tmp/out/Linux/GameEngineArena/Binaries/Linux/GameEngineArena-Linux-Shipping
+          chmod +x $bin
+          ini=$HOME/.config/Epic/GameEngineArena/Saved/Config/Linux; mkdir -p $ini
+          try() {
+            name=$1; args=$2; shift 2
+            rm -f $ARENA_OUTPUT/*
+            { echo '[SystemSettings]'; printf '%s\n' "$@"; } > $ini/Engine.ini
+            timeout 200 $bin GameEngineArena -AllowCPUDevices -featureleveles31 -nosound -unattended $args > /tmp/log 2>&1 &
+            p=$!; sleep 15
+            pid=$(pgrep -f GameEngineArena-Linux-Shipping | tail -1)
+            a=$(ps -T -p $pid -o comm=,cputimes= | awk '{t=$NF; $NF=""; s[$0]+=t} END {for (k in s) if (s[k]>1) printf "%s:%d ", k, s[k]}')
+            import -window root /tmp/shots/$name.png
+            wait $p
+            echo "RESULT $name $(cat $ARENA_OUTPUT/stress.json 2>/dev/null || echo none) | $a"
+          }
+          try base ""
+          try occ "" r.HZBOcclusion=0 r.AllowOcclusionQueries=0 r.Mobile.AllowSoftwareOcclusion=0 r.Mobile.EarlyZPass=0 r.EarlyZPass=0
+          try sky "" r.SkyAtmosphere=0 r.VolumetricCloud=0 r.Fog=0 r.LightFunctionQuality=0 r.ShadowQuality=0 r.LightShaftQuality=0 r.DistortionQuality=0 r.Decal.Quality=0 fx.Niagara.AllowGPUParticles=0 r.MobileContentScaleFactor=1
+          try nolag "" r.OneFrameThreadLag=0
+          try rhithread "" r.RHIThread.Enable=0 r.RHICmdBypass=0
+          try norhithread "-norhithread"
+          try norender "-onethread"
+          try gtsync "" r.GTSyncType=0 rhi.SyncInterval=0 r.Vulkan.CpuReadSyncSwapchain=0
+          try slate "" Slate.GlobalInvalidation=1 Slate.EnableGlobalInvalidation=1
+          try half "" r.ScreenPercentage=50
+          LP_NUM_THREADS=1 try lp1 ""
+          LP_NUM_THREADS=0 try lp0 ""
+          try base2 ""
       - if: always()
         run: |
           mkdir -p /tmp/shots && cd /tmp/shots && git init -q && git checkout -q -b try-shots && git add -A
           git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -q --allow-empty -m shots
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" try-shots
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" try-shots:try-lean
