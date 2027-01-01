@@ -17,7 +17,7 @@
   "text": { "title": 72, "status": 34, "button": 28, "small": 22 },
   "time": { "mark": 200, "line": 300, "computer": 400 },
   "stress": {
-    "start": 100,
+    "start": 50,
     "growth": 1.25,
     "warmup": 1000,
     "step": 2000,
