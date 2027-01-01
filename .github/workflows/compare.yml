@@ -1,7 +1,7 @@
 name: Compare
 
 # Runs the stress test of all five engines on one machine and makes their pictures. This machine has
-# no graphics card, so the processor draws everything: see "Trial run" in the README.
+# no graphics card, so the processor draws everything: see "Results" in the README.
 on:
   workflow_dispatch:
 

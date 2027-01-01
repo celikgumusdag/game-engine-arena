@@ -7,7 +7,7 @@ Built and played on GitHub by the workflow **Unity**, for Windows, Linux and bro
 Install Unity 6000.7.1f1 with the modules "Windows Build Support" and "Web Build Support", open `engines/unity`, and press Play. To measure, from the root of the repository:
 
 ```powershell
-.\bench\measure.ps1 unity -Command 'C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Unity.exe'
+.\bench\measure.ps1 unity -Results results\devices\my-pc -Command 'C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Unity.exe'
 ```
 
 ## Test the rules

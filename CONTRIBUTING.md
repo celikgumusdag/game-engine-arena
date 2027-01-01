@@ -8,6 +8,6 @@
 
 - Everything is in English: code, comments, game text and documentation.
 - Keep it fair. A feature or an optimization belongs in every engine or in none.
-- Never add a result by hand. Results come from the measuring script and name the engine version and PC.
+- Never make up or change a result. Results come from a measurement and name the engine version and the machine.
 - Engine versions live in `engines.json`. Update the table in the README with them.
 - The pre-commit hook raises the version with every commit. Add a line for your change to [VERSIONS.md](VERSIONS.md).

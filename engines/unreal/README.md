@@ -10,7 +10,7 @@ The Linux version is packaged, started and played on GitHub by the workflow **Un
 4. Build the package from the root of the repository. The path of `RunUAT.bat` depends on where Unreal is installed:
 
    ```powershell
-   .\bench\measure.ps1 unreal -Command 'C:\Program Files\Epic Games\UE_5.9\Engine\Build\BatchFiles\RunUAT.bat'
+   .\bench\measure.ps1 unreal -Results results\devices\my-pc -Command 'C:\Program Files\Epic Games\UE_5.9\Engine\Build\BatchFiles\RunUAT.bat'
    ```
 
    It builds, starts and measures the game. The first build takes long.

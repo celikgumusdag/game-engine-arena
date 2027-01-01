@@ -4,6 +4,7 @@ What each version of the project changed. What comes next is in the [roadmap](RE
 
 | Version | What changed |
 | :---: | :--- |
+| **1.0.0** | First results for all five engines, measured without a graphics card, and steps to measure on your own device |
 | **0.7.0** | The stress test shows frames per second, all five engines are compared in a trial run, and the README has larger pictures of each engine |
 | **0.6.0** | Playable Unity version, built on GitHub with only a free Unity account, and an explanation of the secrets for your own copy |
 | **0.5.0** | Playable Unreal Engine version, packaged and started on GitHub with Epic's own image |

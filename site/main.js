@@ -1,9 +1,11 @@
+const known = (key, show) => (result) => (result[key] === undefined ? '–' : show(result));
+
 const METRICS = [
   ['Stress score', ({ stressScore }) => stressScore.toLocaleString('en')],
-  ['Package size', ({ packageBytes }) => `${(packageBytes / 1e6).toFixed(1)} MB`],
-  ['Startup', ({ startupMs }) => `${(startupMs / 1000).toFixed(2)} s`],
-  ['Memory', ({ memoryBytes }) => `${Math.round(memoryBytes / 1e6)} MB`],
-  ['Build time', ({ buildSeconds }) => `${buildSeconds} s`],
+  ['Package size', known('packageBytes', ({ packageBytes }) => `${(packageBytes / 1e6).toFixed(1)} MB`)],
+  ['Startup', known('startupMs', ({ startupMs }) => `${(startupMs / 1000).toFixed(2)} s`)],
+  ['Memory', known('memoryBytes', ({ memoryBytes }) => `${Math.round(memoryBytes / 1e6)} MB`)],
+  ['Build time', known('buildSeconds', ({ buildSeconds }) => `${buildSeconds} s`)],
   ['Lines of code', ({ linesOfCode }) => linesOfCode.toLocaleString('en')],
 ];
 
@@ -34,7 +36,7 @@ function resultRow({ name, result, outdated }) {
 function note(engines) {
   const machines = new Set(engines.filter(({ result }) => result).map(({ result }) => Object.values(result.machine).slice(0, 2).join(', ')));
   if (!machines.size) return 'Nothing is measured yet.';
-  return `Windows builds, measured on: ${[...machines].join('; ')}.`;
+  return `Measured on: ${[...machines].join('; ')}. Without a graphics card the numbers do not show how a normal PC performs: results from devices with graphics cards are still needed.`;
 }
 
 for (const type of ['gesturestart', 'dblclick']) {

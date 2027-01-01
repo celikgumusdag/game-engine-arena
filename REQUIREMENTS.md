@@ -21,4 +21,5 @@ License terms change. Check the engine's own site before you rely on them.
 
 ## To measure
 
-- A Windows PC. All results that are compared must come from the same one.
+- A Windows PC, ideally with a graphics card. All results that are compared must come from the same one.
+- The steps are in the README under [Measure on your own device](README.md#measure-on-your-own-device).

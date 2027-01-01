@@ -1,34 +1,25 @@
 {
-  "engine": "unity",
-  "version": "6.7",
+  "engine": "renpy",
+  "version": "8.6.2",
   "date": "2026-12-31",
   "machine": {
     "cpu": "AMD EPYC 9V74 80-Core Processor, 2 cores",
     "gpu": "None: Mesa draws on the processor",
     "system": "Ubuntu on GitHub Actions"
   },
-  "stressScore": 247,
+  "stressScore": 0,
   "stressRuns": [
     0,
-    247,
-    247,
-    247,
-    247
+    0,
+    0,
+    0,
+    0
   ],
   "stressCounts": [
-    100,
-    125,
-    157,
-    197,
-    247,
-    309
+    100
   ],
   "stressFps": [
-    60,
-    60,
-    60,
-    60,
-    58,
-    49
-  ]
+    42
+  ],
+  "linesOfCode": 383
 }

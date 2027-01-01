@@ -22,7 +22,7 @@
   <a href="https://www.renpy.org"><img src="docs/badges/renpy.svg" alt="Ren'Py version"></a>
 </p>
 
-> **Status:** all five versions are playable, and a first [trial run](#trial-run-without-a-graphics-card) compares their speed without a graphics card. The final measurements come next. See the [roadmap](#roadmap).
+> **Status:** all five versions are playable and have [first results](#results), measured **without a graphics card**. Testing on devices with graphics cards is still needed, and you can [measure on your own](#measure-on-your-own-device).
 
 ## Screenshots
 
@@ -40,7 +40,7 @@ The games look the same on purpose. The name above each picture says which engin
 
 ### Stress test
 
-The same test in every engine, with the number of marks and the frames per second (fps) of the last finished step. These pictures come from short separate runs without a graphics card. The [trial run](#trial-run-without-a-graphics-card) has the numbers to compare.
+The same test in every engine, with the number of marks and the frames per second (fps) of the last finished step. These pictures come from short separate runs without a graphics card. The [results](#results) have the numbers to compare.
 
 <p align="center"><img src="docs/screenshots/unity-stress.jpg" alt="Stress test in Unity 6.7 LTS" width="640"></p>
 
@@ -71,7 +71,7 @@ So we do that work first. We build the same game in every engine, write down wha
 | :--- | :--- |
 | How much code does the same game need? | Lines counted by the same script |
 | What does the code look like? | Five complete versions, side by side in [`engines/`](engines) |
-| How large is the finished game, and how fast does it start? | Measured on the same PC |
+| How large is the finished game, and how fast does it start? | The [measuring script](#measure-on-your-own-device); no results yet |
 | How many moving objects can it handle? | The [stress test](#the-stress-test) |
 | Can it be tested and built automatically? | Every version is tested on GitHub, or we say why not |
 | What does it cost? | The makers' own license pages |
@@ -87,7 +87,7 @@ The game is Tic Tac Toe because everybody knows it, and because it is too small 
 
 ## Which engine suits you
 
-This is the guide so far. It rests on what the engines are made for, their licenses, and our work with them. The measurements will make it more precise.
+This is the guide so far. It rests on what the engines are made for, their licenses, and our work with them. The [results](#results) do not change it yet: they were measured without a graphics card.
 
 | If you... | Look first at | Because |
 | :--- | :--- | :--- |
@@ -191,40 +191,83 @@ The score is the last number of marks that passed, as the median of 5 runs. No e
 | Lines of code | Hand-written source, without tests, comments, blank lines and scene files |
 | License | Cost and main conditions, with a source and date |
 
-All timed results come from the same Windows PC. There is no overall winner: each metric stands on its own, because the right engine depends on what you are making.
+All results that are compared come from the same machine. There is no overall winner: each metric stands on its own, because the right engine depends on what you are making.
 
 ### Results
 
+> [!IMPORTANT]
+> **These results were measured without a graphics card.** They show how the engines cope when the processor has to do everything, not how they run on a normal PC or phone. They still need to be tested on different devices with graphics cards: see [Measure on your own device](#measure-on-your-own-device).
+
+All five games ran one after another on the same GitHub machine on 31 December 2026: Linux, 2 processor cores, no graphics card.
+
 | Engine | Stress score | Package size | Startup | Memory | Build time | Lines of code |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Unity | – | – | – | – | – | 662 |
-| Unreal Engine | – | – | – | – | – | 1,133 |
-| Godot | – | – | – | – | – | 361 |
-| GameMaker | – | – | – | – | – | 371 |
-| Ren'Py | – | – | – | – | – | 383 |
+| Unity | 247 | – | – | – | – | 662 |
+| Unreal Engine | 0 | – | – | – | – | 1,133 |
+| Godot | 247 | – | – | – | – | 361 |
+| GameMaker | 484 | – | – | – | – | 371 |
+| Ren'Py | 0 | – | – | – | – | 383 |
 
-*Only the lines of code are final so far. The other numbers follow when all engines have run on the same Windows PC.*
+A dash means not measured yet: package size, startup, memory and build time come from the [Windows measuring script](#measure-on-your-own-device).
 
-### Trial run without a graphics card
+#### Frames per second
 
-All five games ran one after another on the same GitHub machine on 31 December 2026: Linux, 2 processor cores and **no graphics card**, so the processor also drew the picture.
-
-| Engine | Stress score | fps with 100 marks | fps with 247 marks | Where the last run stopped |
-| :--- | :---: | :---: | :---: | :--- |
-| Unity | 247 | 60 | 58 | 49 fps with 309 marks |
-| Unreal Engine | 0 | 5 | – | 5 fps with 100 marks |
-| Godot | 247 | 60 | 60 | 56 fps with 309 marks |
-| GameMaker | 484 | 60 | 60 | 51 fps with 605 marks |
-| Ren'Py | 0 | 42 | – | 42 fps with 100 marks |
+| Engine | fps with 100 marks | fps with 247 marks | Where the last run stopped |
+| :--- | :---: | :---: | :--- |
+| Unity | 60 | 58 | 49 fps with 309 marks |
+| Unreal Engine | 5 | – | 5 fps with 100 marks |
+| Godot | 60 | 60 | 56 fps with 309 marks |
+| GameMaker | 60 | 60 | 51 fps with 605 marks |
+| Ren'Py | 42 | – | 42 fps with 100 marks |
 
 How to read this:
 
 - **The limit is 60 fps**, so 60 means "no trouble yet". The score is the median of 5 runs; the fps come from the last run.
 - **A score of 0 means that 100 marks were already too many** for this machine. Look at the fps instead.
-- **It says little about a normal PC.** With a graphics card the numbers should be much higher, and the order can change. Unreal Engine loses the most here: it is built around a graphics card and prepares every frame as if it were a 3D world.
+- **With a graphics card the numbers should be much higher, and the order can change.** Unreal Engine loses the most here: it is built around a graphics card and prepares every frame as if it were a 3D world.
 - **The machine is shared**, so results differ between runs. In our tries Unity scored 157 to 247 and Godot 197 to 247. A difference of one step means nothing.
 
-Every step of every engine is in [`results/trial/`](results/trial). To repeat it, run the workflow **Compare** on the Actions page.
+Every step of every engine is in [`results/`](results). To repeat this run, start the workflow **Compare** on the Actions page.
+
+## Measure on your own device
+
+**Results from different devices with graphics cards are what this comparison still needs:** a desktop PC, a laptop, an older machine. The order above may well be different there.
+
+The script works on Windows. Its steps have run on GitHub's Windows machines for Godot and Ren'Py only; Unity, Unreal Engine and GameMaker have not been measured on Windows yet, so you may be the first.
+
+1. Install [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 24.
+2. Install the engines you want to measure, in the versions from [the table above](#the-engines). One engine is already useful, but compare only engines measured on the same device.
+
+   | Engine | What to install |
+   | :--- | :--- |
+   | **Godot** | The editor, named `godot.exe` on your PATH, and its export templates (**Editor > Manage Export Templates**) |
+   | **Ren'Py** | The Ren'Py SDK |
+   | **Unity** | Unity Hub, sign in with your account, then editor 6000.7.1f1 with **Windows Build Support** |
+   | **Unreal Engine** | Epic Games Launcher, Unreal Engine 5.9, and Visual Studio with **Game development with C++** |
+   | **GameMaker** | `npm install --global @gamemaker/gm-cli`, then `gm-cli login` with a free account |
+
+3. Get the project and open PowerShell in it:
+
+   ```powershell
+   git clone https://github.com/celikgumusdag/game-engine-arena.git
+   cd game-engine-arena
+   npm install
+   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+   ```
+
+4. Close other programs, plug in a laptop, and run one line per engine. Change the paths to where you installed them, and `my-pc` to a name for your device:
+
+   ```powershell
+   .\bench\measure.ps1 godot -Results results\devices\my-pc
+   .\bench\measure.ps1 renpy -Results results\devices\my-pc -Command 'C:\renpy\renpy.exe'
+   .\bench\measure.ps1 unity -Results results\devices\my-pc -Command 'C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Unity.exe'
+   .\bench\measure.ps1 unreal -Results results\devices\my-pc -Command 'C:\Program Files\Epic Games\UE_5.9\Engine\Build\BatchFiles\RunUAT.bat'
+   .\bench\measure.ps1 gamemaker -Results results\devices\my-pc
+   ```
+
+   Each line builds the game, measures it and writes one file with your processor and graphics card in it. The stress test opens the game by itself: do not touch the PC until it is done.
+
+5. Share the folder `results/devices/my-pc` in a pull request. If a step fails, send the lines with the error instead.
 
 ## Roadmap
 
@@ -239,7 +282,8 @@ The engines that need the least setup come first. Each step ends with something 
 | **0.5** | **Unreal Engine** version | Done |
 | **0.6** | **Unity** version | Done |
 | **0.7** | Frames per second in every stress test, and a trial run of all five engines on one machine | Done |
-| **1.0** | All five engines measured on the same PC, and the guide completed with the results | Planned |
+| **1.0** | First results: all five engines measured on the same machine, without a graphics card | Done |
+| **Next** | Results from different devices with graphics cards, including package size, startup, memory and build time | Help wanted |
 
 [VERSIONS.md](VERSIONS.md) lists what each version changed.
 
@@ -335,16 +379,7 @@ For Windows and Linux programs, use the image `ubuntu-6000.7.1f1-windows-mono-4`
 
 ### Measuring
 
-On a Windows PC, with nothing else running:
-
-```powershell
-.\bench\measure.ps1 godot
-.\bench\measure.ps1 renpy -Command C:\renpy\renpy.exe
-```
-
-GameMaker needs `gm-cli login` first, because Windows packages need an account.
-
-The script builds the game, measures it and writes one file in `results/`, which the comparison page shows.
+See [Measure on your own device](#measure-on-your-own-device). The comparison page shows the files directly in `results/`.
 
 ## Architecture
 
@@ -357,7 +392,7 @@ flowchart LR
   shared --> godot["Godot<br>GDScript"]
   shared --> gamemaker["GameMaker<br>GML"]
   shared --> renpy["Ren'Py<br>Python"]
-  unity --> bench["bench/<br>same PC, same script"]
+  unity --> bench["bench/<br>same machine, same test"]
   unreal --> bench
   godot --> bench
   gamemaker --> bench
@@ -372,9 +407,9 @@ Folders marked with a version arrive with it.
 
 ```text
 art/           # Logo
-bench/         # Measuring script and how to build each engine
+bench/         # Measuring scripts and how to build each engine
 docs/          # Design, plans, badges, screenshots
-results/       # One file of measurements per engine
+results/       # One file of measurements per engine, and devices/ for more devices
 scripts/       # Shared files, comparison page, versions, badges
 shared/        # Rules cases, look, font and images used by every engine
 site/          # Comparison page
