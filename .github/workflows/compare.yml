@@ -12,12 +12,8 @@ jobs:
   unity:
     uses: ./.github/workflows/unity.yml
     secrets: inherit
-  unreal:
-    uses: ./.github/workflows/unreal-build.yml
-    secrets: inherit
-
   compare:
-    needs: [unity, unreal]
+    needs: [unity]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -81,4 +77,4 @@ jobs:
         run: |
           mkdir -p /tmp/shots && cd /tmp/shots && git init -q && git checkout -q -b try-shots && git add -A
           git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -q --allow-empty -m shots
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" try-shots
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" try-shots:try-four
